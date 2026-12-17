@@ -2,17 +2,20 @@
 
 **Find your way into open source.** Source Spark helps developers discover open-source projects that match their stack and skill level, compare how active and competitive they are, and follow a guided roadmap from zero to a first merged pull request.
 
-> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: GitHub sign-in, AI-analyzed issues, and personalized recommendations.
+> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: AI-analyzed issues and personalized recommendations.
 
 ## Features
 
+- **Sign in with GitHub:** your profile (languages, stack, experience level) is built automatically from your public repositories and merged pull requests, and you can adjust it any time
+- **Personalized issue search:** Find Issues starts from the languages in your profile
+- **Saved items:** bookmark issues and projects for later
 - **Live GitHub data:** hundreds of active repositories that label beginner issues, discovered across 14 languages and refreshed automatically
 - **Find Issues:** beginner-friendly issues that are *actually available*: nobody assigned, nobody asking to take them, no open pull request already fixing them, and not stale
 - **Computed project signals:** activity, competition and newcomer-friendliness calculated from real commits, merged pull requests and maintainer response times
 - **Project explorer:** search and filter projects by language, tech stack, activity and competition level, with sorting and pagination
 - **Contributor roadmap:** 16 steps from "what is open source" to "apply to GSoC", each linked to a trusted guide, with progress tracking
 - **Mentorship programs:** GSoC, Outreachy, LFX, MLH Fellowship, Season of KDE
-- **Accounts:** email/password sign-up with JWT authentication
+- **Accounts:** GitHub or email/password, with sessions in secure httpOnly cookies
 - **Responsive:** works on desktop and mobile
 
 ## Tech stack
@@ -22,7 +25,7 @@
 | Frontend | React 19, Vite, React Router 7, TanStack Query, Axios |
 | Backend | Node.js, Express 5, Mongoose 9, zod, helmet, express-rate-limit |
 | Database | MongoDB (local or Atlas) |
-| Auth | JWT, bcrypt |
+| Auth | GitHub OAuth, JWT in httpOnly cookies, bcrypt |
 | Tests / CI | Vitest, Supertest, mongodb-memory-server, GitHub Actions |
 
 ## Getting started
@@ -53,6 +56,15 @@ Edit `backend/.env`:
 - `GITHUB_TOKEN`: a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with **"Public repositories"** access and no extra permissions. Only needed for syncing live data from GitHub.
 
 The API refuses to start if a required variable is missing or the secret is too weak.
+
+**Optional: Sign in with GitHub.** Create an [OAuth App](https://github.com/settings/applications/new) with:
+
+| Field | Value |
+|---|---|
+| Homepage URL | `http://localhost:5173` |
+| Authorization callback URL | `http://localhost:5173/api/auth/github/callback` |
+
+Then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `backend/.env`. The callback goes through the web app's address (Vite forwards `/api` to the backend) so the session cookie belongs to the same site as the app. Without these, the GitHub button is simply hidden.
 
 The frontend needs no configuration for local development. To show the **"Use demo account"** button on the sign-in page, copy `frontend/.env.example` to `frontend/.env.local`.
 
@@ -132,9 +144,18 @@ Base URL: `http://localhost:5000/api`
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/health` | Health check |
-| POST | `/auth/register` | Create an account `{ name, email, password }` |
-| POST | `/auth/login` | Sign in `{ email, password }` and receive a JWT |
-| GET | `/auth/me` | Current user (requires `Authorization: Bearer <token>`) |
+| POST | `/auth/register` | Create an account `{ name, email, password }` and start a session |
+| POST | `/auth/login` | Sign in `{ email, password }` and start a session |
+| POST | `/auth/logout` | End the session |
+| GET | `/auth/me` | Current user and profile |
+| GET | `/auth/providers` | Available sign-in methods, e.g. `{ "github": true }` |
+| GET | `/auth/github` | Start "Sign in with GitHub" (`?returnTo=/path`, or `?link=1` to connect GitHub to the signed-in account) |
+| PATCH | `/me/profile` | Update `languages`, `experience`, `interests`, `hoursPerWeek`, `goal` (also completes onboarding) |
+| POST | `/me/profile/refresh` | Re-read public GitHub activity |
+| GET | `/me/saved` · `/me/saved/ids` | Saved issues and projects |
+| POST | `/me/saved` | Save `{ itemType: "issue" \| "project", itemId }` |
+| DELETE | `/me/saved/:itemType/:itemId` | Remove a saved item |
+| POST | `/me/interactions` | Record `{ itemType, itemId, action: "open" \| "dismiss" \| "start" }` |
 | GET | `/projects` | List projects. Query: `search`, `language`, `techStack` (comma-separated), `activityLevel`, `competitionLevel`, `sort` (`stars` \| `issues` \| `activity` \| `updated` \| `name`), `page`, `limit` (max 50) |
 | GET | `/projects/meta` | Available filter values with counts |
 | GET | `/projects/:id` | One project |
@@ -143,12 +164,13 @@ Base URL: `http://localhost:5000/api`
 | GET | `/issues/:id` | One issue |
 | GET | `/stats` | Totals (projects, available issues, languages) and last sync times |
 
-Errors always have the shape `{ "error": { "code": "...", "message": "..." } }`.
+Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically and page scripts can't read it. `/me` endpoints require a session. Errors always have the shape `{ "error": { "code": "...", "message": "..." } }`.
 
 ## Deployment
 
-- **Frontend:** any static host (Vercel, Netlify, …). Build with `npm run build --prefix frontend` and set `VITE_API_URL` to your API URL, e.g. `https://your-api.onrender.com/api`.
-- **Backend:** any Node host (Render, Railway, Fly.io, …). Set `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_ORIGINS` (your frontend URL) and `GITHUB_TOKEN`. Run the worker as a separate background process, or set `RUN_WORKER_IN_API=true`.
+- **Frontend:** any static host (Vercel, Netlify, …). Build with `npm run build --prefix frontend`.
+- **Backend:** any Node host (Render, Railway, Fly.io, …). Set `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_ORIGINS` and `APP_URL` (your frontend URL), `GITHUB_TOKEN`, and optionally `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET`. Run the worker as a separate background process, or set `RUN_WORKER_IN_API=true`.
+- **Recommended:** serve the API under the frontend's domain at `/api` (a rewrite rule on Vercel/Netlify, or nginx as in `docker-compose.yml`). Then the session cookie is first-party and browsers that block third-party cookies keep users signed in. Register the OAuth callback as `https://<your-frontend>/api/auth/github/callback`.
 
 ## Roadmap
 
@@ -156,7 +178,7 @@ Errors always have the shape `{ "error": { "code": "...", "message": "..." } }`.
 |---|---|
 | 0 · Foundation: security, real API data, tests, CI | ✅ Done |
 | 1 · Live GitHub repo + issue sync | ✅ Done |
-| 2 · GitHub sign-in + developer profiles | Planned |
+| 2 · GitHub sign-in + developer profiles | ✅ Done |
 | 3 · AI issue analysis (difficulty, skills, summary) | Planned |
 | 4 · Personalized recommendations | Planned |
 | 5 · Personalized learning roadmaps | Planned |

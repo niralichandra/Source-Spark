@@ -1,6 +1,6 @@
 # Source Spark — Architecture & Upgrade Plan
 
-> Status: **Phases 0–1 complete**, Phase 2 next · Last updated: 2026-12-18
+> Status: **Phases 0–2 complete**, Phase 3 next · Last updated: 2026-12-18
 
 Source Spark helps developers find open-source work they can actually do. The upgrade turns it from a static directory into a system that **knows the developer** (GitHub profile), **knows the work** (live repos + issues, analyzed by AI/ML), and **matches the two** (recommendations + personalized roadmaps).
 

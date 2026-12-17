@@ -6,6 +6,7 @@ import api, { getErrorMessage } from '../api';
 import IssueCard from '../components/IssueCard';
 import useDebouncedValue from '../hooks/useDebouncedValue';
 import { useStats } from '../hooks/queries';
+import { useAuth } from '../context/AuthContext';
 import { timeAgo } from '../lib/format';
 
 const PAGE_SIZE = 20;
@@ -34,8 +35,13 @@ function IssuesPage() {
   const repo = searchParams.get('repo') || '';
   const clearRepo = () => setSearchParams({}, { replace: true });
 
+  // Start from the languages in the user's profile; one click shows everything.
+  const { user } = useAuth();
+  const myLanguages = user?.profile?.languages ?? [];
+  const sameSet = (a, b) => a.length === b.length && a.every((item) => b.includes(item));
+
   const [search, setSearch] = useState('');
-  const [languages, setLanguages] = useState([]);
+  const [languages, setLanguages] = useState(myLanguages);
   const [categories, setCategories] = useState([]);
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [sort, setSort] = useState('updated');
@@ -137,6 +143,24 @@ function IssuesPage() {
 
         <div className="filter-group">
           <h4>Language</h4>
+          {myLanguages.length ? (
+            <div className="quick-filters">
+              <button
+                type="button"
+                className={`choice-chip ${sameSet(languages, myLanguages) ? 'choice-chip--on' : ''}`}
+                onClick={() => setLanguages(myLanguages)}
+              >
+                My languages
+              </button>
+              <button
+                type="button"
+                className={`choice-chip ${languages.length === 0 ? 'choice-chip--on' : ''}`}
+                onClick={() => setLanguages([])}
+              >
+                All languages
+              </button>
+            </div>
+          ) : null}
           {meta.isPending ? <p className="muted">Loading...</p> : null}
           <div className="checkbox-grid">
             {visibleLanguages.map((option) => (

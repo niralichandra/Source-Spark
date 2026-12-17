@@ -1,21 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import api, { setUnauthorizedHandler, tokenStorage } from '../api';
+import api, { setUnauthorizedHandler } from '../api';
 
 const AuthContext = createContext(null);
 
-// Checks the stored token with the API and describes the resulting session.
+// Asks the API who is signed in (the session is an httpOnly cookie the page can't read itself).
 const resolveSession = async () => {
   try {
     const { data } = await api.get('/auth/me');
     return { user: data.user, status: 'ready' };
   } catch (error) {
-    if (error.response?.status === 401) {
-      tokenStorage.clear();
-      return { user: null, status: 'ready' };
-    }
-    // Server unreachable: keep the token and let the user retry instead of logging them out.
+    if (error.response?.status === 401) return { user: null, status: 'ready' };
+    // Server unreachable: let the user retry instead of treating them as signed out.
     return { user: null, status: 'error' };
   }
 };
@@ -23,18 +20,25 @@ const resolveSession = async () => {
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
-  // 'checking' while a stored token is verified, 'error' if the server can't be reached.
-  const [status, setStatus] = useState(() => (tokenStorage.get() ? 'checking' : 'ready'));
+  // 'checking' until the API has answered, 'error' if it can't be reached.
+  const [status, setStatus] = useState('checking');
 
-  const logout = useCallback(() => {
-    tokenStorage.clear();
+  const clearSession = useCallback(() => {
     setUser(null);
     setStatus('ready');
     queryClient.clear();
   }, [queryClient]);
 
-  const login = useCallback(({ token, user: nextUser }) => {
-    tokenStorage.set(token);
+  const logout = useCallback(async () => {
+    try {
+      await api.post('/auth/logout');
+    } finally {
+      clearSession();
+    }
+  }, [clearSession]);
+
+  // Called with the API response of login/register (or a profile update).
+  const login = useCallback(({ user: nextUser }) => {
     setUser(nextUser);
     setStatus('ready');
   }, []);
@@ -49,10 +53,8 @@ export function AuthProvider({ children }) {
     resolveSession().then(applySession);
   }, [applySession]);
 
-  // Verify a stored token once on startup.
+  // Check the session once on startup (also completes "Sign in with GitHub", which returns here).
   useEffect(() => {
-    if (!tokenStorage.get()) return undefined;
-
     let active = true;
     resolveSession().then((session) => {
       if (active) applySession(session);
@@ -62,14 +64,14 @@ export function AuthProvider({ children }) {
     };
   }, [applySession]);
 
-  // Any request that comes back 401 (expired token) signs the user out.
+  // Any request that comes back 401 (expired session) signs the user out.
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(clearSession);
     return () => setUnauthorizedHandler(null);
-  }, [logout]);
+  }, [clearSession]);
 
   const value = useMemo(
-    () => ({ user, status, isAuthenticated: Boolean(user), login, logout, retry }),
+    () => ({ user, status, isAuthenticated: Boolean(user), login, logout, retry, setUser }),
     [user, status, login, logout, retry]
   );
 

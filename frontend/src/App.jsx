@@ -10,6 +10,9 @@ import ProjectsPage from './pages/ProjectsPage';
 import IssuesPage from './pages/IssuesPage';
 import SheetPage from './pages/SheetPage';
 import ProgramsPage from './pages/ProgramsPage';
+import OnboardingPage from './pages/OnboardingPage';
+import ProfilePage from './pages/ProfilePage';
+import SavedPage from './pages/SavedPage';
 
 function App() {
   return (
@@ -19,6 +22,7 @@ function App() {
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route element={<ProtectedRoute />}>
+          <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Navigate to="home" replace />} />
             <Route path="home" element={<DashboardHome />} />
@@ -26,6 +30,8 @@ function App() {
             <Route path="issues" element={<IssuesPage />} />
             <Route path="sheet" element={<SheetPage />} />
             <Route path="oss-programs" element={<ProgramsPage />} />
+            <Route path="saved" element={<SavedPage />} />
+            <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

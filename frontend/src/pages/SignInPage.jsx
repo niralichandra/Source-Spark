@@ -1,21 +1,34 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import api, { getErrorMessage } from '../api';
 import { useAuth } from '../context/AuthContext';
+import GitHubButton from '../components/GitHubButton';
 
 // Shown only when VITE_SHOW_DEMO_LOGIN=true (the demo account is created by `npm run seed`).
 const SHOW_DEMO_LOGIN = import.meta.env.VITE_SHOW_DEMO_LOGIN === 'true';
 const DEMO_CREDENTIALS = { email: 'demo@sourcespark.dev', password: 'password123' };
 
+// Errors passed back by the GitHub sign-in redirect.
+const GITHUB_ERRORS = {
+  github_denied: 'GitHub sign-in was cancelled.',
+  github_state: 'Your sign-in link expired. Please try again.',
+  github_failed: 'Could not sign in with GitHub. Please try again.',
+  account_exists:
+    'An account with your GitHub email already exists. Sign in with your password, then connect GitHub from your profile.',
+  session_expired: 'Your session expired. Sign in, then connect GitHub again from your profile.',
+};
+
 function SignInPage() {
   const { login, isAuthenticated } = useAuth();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
+  const [error, setError] = useState(GITHUB_ERRORS[searchParams.get('error')] || '');
   const [loading, setLoading] = useState(false);
+  const returnTo = location.state?.from;
 
   if (isAuthenticated) {
-    return <Navigate to={location.state?.from || '/dashboard/home'} replace />;
+    return <Navigate to={returnTo || '/dashboard/home'} replace />;
   }
 
   const handleSubmit = async (event) => {
@@ -51,6 +64,12 @@ function SignInPage() {
               New here? <Link to="/signup">Create an account</Link>
             </p>
 
+            {error ? <div className="error-box" role="alert">{error}</div> : null}
+
+            <div className="auth-form auth-form--modern">
+              <GitHubButton returnTo={returnTo} />
+            </div>
+
             <form onSubmit={handleSubmit} className="auth-form auth-form--modern">
               <label>
                 Email
@@ -74,8 +93,6 @@ function SignInPage() {
                   required
                 />
               </label>
-
-              {error ? <div className="error-box" role="alert">{error}</div> : null}
 
               <div className="auth-cta-row">
                 {SHOW_DEMO_LOGIN ? (

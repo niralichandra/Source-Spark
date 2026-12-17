@@ -1855,3 +1855,387 @@ body {
   margin: -0.4rem 0 1rem;
   font-size: 0.88rem;
 }
+
+/* ---- Phase 2: sign-in, onboarding, profile, saved ---- */
+
+.github-btn {
+  width: 100%;
+  gap: 0.6rem;
+  background: #f0f6fc;
+  color: #0d1117;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.github-btn:hover {
+  border-color: transparent;
+  background: #ffffff;
+}
+
+.secondary-btn.github-btn {
+  background: rgba(17, 24, 39, 0.75);
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.4rem 0 0.2rem;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(148, 163, 184, 0.25);
+}
+
+.success-box {
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.onboarding-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: start center;
+  padding: 2rem 1rem;
+}
+
+.onboarding-card {
+  width: min(860px, 100%);
+  border-radius: 24px;
+  padding: 1.8rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.onboarding-card h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.profile-form {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.profile-section {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.profile-section legend {
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.profile-section p {
+  margin: 0;
+}
+
+.profile-section--split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.chip-grid,
+.quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.quick-filters {
+  margin-bottom: 0.2rem;
+}
+
+.choice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #2a2d36;
+  background: rgba(17, 24, 39, 0.6);
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.choice-chip:hover:not(:disabled) {
+  border-color: rgba(139, 92, 246, 0.55);
+}
+
+.choice-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.choice-chip--on {
+  color: #fff;
+  background: rgba(124, 58, 237, 0.22);
+  border-color: rgba(139, 92, 246, 0.6);
+}
+
+.chip-tag {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+.option-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.option-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  border: 1px solid #2a2d36;
+  background: rgba(17, 24, 39, 0.55);
+  cursor: pointer;
+}
+
+.option-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.option-card span {
+  color: #94a3b8;
+  font-size: 0.88rem;
+}
+
+.option-card--on {
+  border-color: rgba(139, 92, 246, 0.7);
+  background: rgba(124, 58, 237, 0.16);
+}
+
+.option-card:focus-within {
+  outline: 2px solid rgba(139, 92, 246, 0.8);
+  outline-offset: 2px;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.field select {
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid #2a2d36;
+  background: rgba(17, 24, 39, 0.85);
+  color: #fff;
+  font-weight: 400;
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.profile-header {
+  border-radius: 24px;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.profile-header img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+
+.profile-header h2 {
+  margin: 0;
+}
+
+.profile-header p {
+  margin: 0.1rem 0 0.5rem;
+}
+
+.profile-header .link-chip {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.profile-header__actions {
+  margin-left: auto;
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+}
+
+.profile-insights,
+.profile-edit {
+  border-radius: 24px;
+  padding: 1.3rem 1.4rem;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.insight-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  color: #cbd5e1;
+}
+
+.insight-stats strong {
+  color: #fff;
+  font-size: 1.2rem;
+  margin-right: 0.3rem;
+}
+
+.language-bars {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 560px;
+}
+
+.language-bar {
+  display: grid;
+  grid-template-columns: 110px 1fr 44px;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.language-bar div {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.15);
+  overflow: hidden;
+}
+
+.language-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed, #60a5fa);
+}
+
+.language-bar small {
+  color: #94a3b8;
+  text-align: right;
+}
+
+.save-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid #2a2d36;
+  background: rgba(17, 24, 39, 0.7);
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.save-btn:hover {
+  color: #fff;
+  border-color: rgba(139, 92, 246, 0.55);
+}
+
+.save-btn--active {
+  color: #c4b5fd;
+  border-color: rgba(139, 92, 246, 0.6);
+  background: rgba(124, 58, 237, 0.18);
+}
+
+.save-btn--active svg {
+  fill: currentColor;
+}
+
+.issue-card {
+  position: relative;
+}
+
+.issue-card__save {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+}
+
+.issue-card__repo,
+.issue-card__title {
+  padding-right: 2.8rem;
+}
+
+.project-card__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.tab-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid #2a2d36;
+  background: rgba(17, 24, 39, 0.6);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.tab-btn--on {
+  color: #fff;
+  background: rgba(124, 58, 237, 0.22);
+  border-color: rgba(139, 92, 246, 0.6);
+}
+
+.saved-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+a.sidebar-user:hover {
+  border-color: rgba(139, 92, 246, 0.55);
+}
+
+@media (max-width: 860px) {
+  .option-cards,
+  .profile-section--split {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-header__actions {
+    margin-left: 0;
+    justify-items: start;
+  }
+}

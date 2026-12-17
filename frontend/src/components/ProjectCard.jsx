@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { FiClock, FiExternalLink, FiGitBranch, FiStar, FiTarget } from 'react-icons/fi';
 import { compactNumber, timeAgo } from '../lib/format';
+import SaveButton from './SaveButton';
+import { recordInteraction } from '../hooks/useSaved';
 
-function ProjectCard({ project }) {
+function ProjectCard({ project, context = 'projects' }) {
   const languages = project.language ?? [];
   const isLive = Boolean(project.githubId);
 
@@ -16,10 +18,19 @@ function ProjectCard({ project }) {
           ) : null}
           <p>{project.description}</p>
         </div>
-        <a href={project.repoUrl} target="_blank" rel="noreferrer" className="link-chip">
-          <FiExternalLink />
-          View Repo
-        </a>
+        <div className="project-card__actions">
+          {isLive ? <SaveButton itemType="project" itemId={project._id} label={`project ${project.name}`} /> : null}
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="link-chip"
+            onClick={() => isLive && recordInteraction('project', project._id, 'open', context)}
+          >
+            <FiExternalLink />
+            View Repo
+          </a>
+        </div>
       </div>
 
       {languages.length > 0 ? (
