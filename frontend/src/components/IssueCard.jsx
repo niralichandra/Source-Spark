@@ -1,5 +1,7 @@
 import { FiExternalLink, FiMessageSquare, FiStar } from 'react-icons/fi';
 import { compactNumber, timeAgo } from '../lib/format';
+import SaveButton from './SaveButton';
+import { recordInteraction } from '../hooks/useSaved';
 
 const AVAILABILITY = {
   open: { label: 'Available', className: 'status-chip--open' },
@@ -11,11 +13,15 @@ const AVAILABILITY = {
 // GitHub label colors are hex without '#'. Use them as an accent, keeping text readable on the dark theme.
 const labelStyle = (color) => (/^[0-9a-f]{6}$/i.test(color || '') ? { '--label-color': `#${color}` } : undefined);
 
-function IssueCard({ issue }) {
+function IssueCard({ issue, context = 'issues' }) {
   const status = AVAILABILITY[issue.availability] || AVAILABILITY.open;
+  const logOpen = () => recordInteraction('issue', issue._id, 'open', context);
 
   return (
     <article className="issue-card glass-card">
+      <div className="issue-card__save">
+        <SaveButton itemType="issue" itemId={issue._id} label={`issue "${issue.title}"`} />
+      </div>
       <div className="issue-card__repo">
         <a href={issue.repo?.url} target="_blank" rel="noreferrer">
           {issue.repo?.fullName}
@@ -27,7 +33,7 @@ function IssueCard({ issue }) {
       </div>
 
       <h3 className="issue-card__title">
-        <a href={issue.url} target="_blank" rel="noreferrer">
+        <a href={issue.url} target="_blank" rel="noreferrer" onClick={logOpen}>
           {issue.title} <span className="issue-card__number">#{issue.number}</span>
         </a>
       </h3>
@@ -48,7 +54,7 @@ function IssueCard({ issue }) {
           <FiMessageSquare /> {issue.commentCount}
         </span>
         <span>Active {timeAgo(issue.lastActivityAt)}</span>
-        <a href={issue.url} target="_blank" rel="noreferrer" className="link-chip issue-card__open">
+        <a href={issue.url} target="_blank" rel="noreferrer" className="link-chip issue-card__open" onClick={logOpen}>
           Open on GitHub <FiExternalLink />
         </a>
       </div>

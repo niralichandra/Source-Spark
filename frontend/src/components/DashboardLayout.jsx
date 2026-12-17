@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMenu, FiSearch, FiTarget, FiX } from 'react-icons/fi';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { FiBookmark, FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMenu, FiSearch, FiTarget, FiUser, FiX } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
@@ -9,6 +9,8 @@ const navItems = [
   { to: '/dashboard/projects', label: 'OSS Projects', title: 'OSS Projects', icon: FiSearch },
   { to: '/dashboard/sheet', label: 'OSS Sheet', title: 'Contributor Roadmap', icon: FiGrid },
   { to: '/dashboard/oss-programs', label: 'OSS Programs', title: 'OSS Programs', icon: FiBookOpen },
+  { to: '/dashboard/saved', label: 'Saved', title: 'Saved', icon: FiBookmark },
+  { to: '/dashboard/profile', label: 'Profile', title: 'Your Profile', icon: FiUser },
 ];
 
 function DashboardLayout() {
@@ -57,13 +59,13 @@ function DashboardLayout() {
           })}
         </nav>
 
-        <div className="sidebar-user">
+        <Link to="/dashboard/profile" className="sidebar-user" onClick={() => setMenuOpen(false)}>
           <img src={user?.avatar} alt="" />
           <div>
             <strong>{user?.name}</strong>
-            <p>{user?.email}</p>
+            <p>{user?.githubLogin ? `@${user.githubLogin}` : user?.email}</p>
           </div>
-        </div>
+        </Link>
 
         <button className="logout-btn" onClick={logout} type="button">
           <FiLogOut />

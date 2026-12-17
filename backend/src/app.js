@@ -1,10 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
 const { env } = require('./config/env');
 const { apiLimiter } = require('./middleware/rateLimits');
+const originCheck = require('./middleware/originCheck');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth');
+const meRoutes = require('./routes/me');
 const projectRoutes = require('./routes/projects');
 const statsRoutes = require('./routes/stats');
 const issueRoutes = require('./routes/issues');
@@ -18,8 +21,11 @@ const createApp = () => {
   }
 
   app.use(helmet());
-  app.use(cors({ origin: env.CLIENT_ORIGINS }));
+  // credentials: lets a frontend on another allowed origin send the session cookie.
+  app.use(cors({ origin: env.CLIENT_ORIGINS, credentials: true }));
+  app.use(cookieParser());
   app.use(express.json({ limit: '100kb' }));
+  app.use(originCheck);
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
@@ -27,6 +33,7 @@ const createApp = () => {
 
   app.use('/api', apiLimiter);
   app.use('/api/auth', authRoutes);
+  app.use('/api/me', meRoutes);
   app.use('/api/projects', projectRoutes);
   app.use('/api/issues', issueRoutes);
   app.use('/api/stats', statsRoutes);

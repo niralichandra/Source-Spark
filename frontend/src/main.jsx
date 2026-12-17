@@ -5,6 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import './index.css';
 import App from './App.jsx';
 
+// Sessions moved to an httpOnly cookie; remove the token older versions kept in localStorage.
+try {
+  localStorage.removeItem('token');
+} catch {
+  // Storage unavailable: nothing to clean up.
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

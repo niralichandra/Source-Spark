@@ -21,6 +21,16 @@ router.post(
   asyncHandler(authController.login)
 );
 
+router.post('/logout', asyncHandler(authController.logout));
 router.get('/me', requireAuth, asyncHandler(authController.me));
+router.get('/providers', asyncHandler(authController.providers));
+
+router.get(
+  '/github',
+  authLimiter,
+  validate({ query: authController.githubStartSchema }),
+  asyncHandler(authController.githubStart)
+);
+router.get('/github/callback', authLimiter, asyncHandler(authController.githubCallback));
 
 module.exports = router;

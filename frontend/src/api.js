@@ -1,37 +1,15 @@
 import axios from 'axios';
 
-const TOKEN_KEY = 'token';
-
-// localStorage can throw (private mode, blocked storage), so every access is guarded.
-export const tokenStorage = {
-  get() {
-    try {
-      return localStorage.getItem(TOKEN_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set(token) {
-    try {
-      localStorage.setItem(TOKEN_KEY, token);
-    } catch {
-      // Session will only last until reload.
-    }
-  },
-  clear() {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // Nothing to clear.
-    }
-  },
-};
-
 // In development Vite proxies /api to the backend (see vite.config.js).
 // In production set VITE_API_URL to the deployed API, e.g. https://api.example.com/api
+export const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+// The session lives in an httpOnly cookie set by the API, so there is no token to store here.
+// withCredentials makes the browser send that cookie even when the API is on another origin.
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE,
   timeout: 15000,
+  withCredentials: true,
 });
 
 let unauthorizedHandler = null;
@@ -40,20 +18,14 @@ export const setUnauthorizedHandler = (handler) => {
   unauthorizedHandler = handler;
 };
 
-api.interceptors.request.use((config) => {
-  const token = tokenStorage.get();
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+// These endpoints answer 401 as part of normal use (wrong password, not signed in yet).
+const AUTH_PROBES = ['/auth/login', '/auth/register', '/auth/me'];
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // A 401 on an authenticated request means the session expired: sign the user out.
-    // (A 401 from the login form itself has no token attached and is just a wrong password.)
-    if (error.response?.status === 401 && error.config?.headers?.Authorization) {
+    // Any other 401 means the session expired while the app was open: sign the user out.
+    if (error.response?.status === 401 && !AUTH_PROBES.includes(error.config?.url)) {
       unauthorizedHandler?.();
     }
     return Promise.reject(error);
@@ -65,6 +37,15 @@ export const getErrorMessage = (error, fallback = 'Something went wrong') => {
     return 'Cannot reach the server. Check that the API is running.';
   }
   return error.response.data?.error?.message || fallback;
+};
+
+/** Full-page URL that starts "Sign in with GitHub" (or links GitHub to the signed-in account). */
+export const githubSignInUrl = ({ returnTo, link } = {}) => {
+  const params = new URLSearchParams();
+  if (returnTo) params.set('returnTo', returnTo);
+  if (link) params.set('link', '1');
+  const query = params.toString();
+  return `${API_BASE}/auth/github${query ? `?${query}` : ''}`;
 };
 
 export default api;

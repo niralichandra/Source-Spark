@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function ProtectedRoute() {
-  const { status, isAuthenticated, retry } = useAuth();
+  const { status, isAuthenticated, user, retry } = useAuth();
   const location = useLocation();
 
   if (status === 'checking') {
@@ -30,7 +30,12 @@ function ProtectedRoute() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/signin" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/signin" replace state={{ from: location.pathname + location.search }} />;
+  }
+
+  // New users set up their profile once (they can skip it).
+  if (!user.onboarded && location.pathname !== '/onboarding') {
+    return <Navigate to="/onboarding" replace />;
   }
 
   return <Outlet />;

@@ -13,6 +13,9 @@ const csvList = z
 
 const booleanFlag = z.enum(['true', 'false']).transform((value) => value === 'true');
 
+// Blank values (as in .env.example) count as "not set".
+const optionalString = z.preprocess((value) => (value === '' ? undefined : value), z.string().trim().min(1).optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -26,13 +29,19 @@ const envSchema = z.object({
   CLIENT_ORIGINS: csvList.default(['http://localhost:5173']),
 
   // GitHub sync (Phase 1). The token is only required by the worker.
-  GITHUB_TOKEN: z.preprocess((value) => (value === '' ? undefined : value), z.string().trim().min(1).optional()),
+  GITHUB_TOKEN: optionalString,
   RUN_WORKER_IN_API: booleanFlag.default(false),
   SYNC_REPOS_EVERY_HOURS: z.coerce.number().positive().default(24),
   SYNC_ISSUES_EVERY_HOURS: z.coerce.number().positive().default(4),
   DISCOVERY_PER_QUERY: z.coerce.number().int().min(1).max(100).default(20),
   DISCOVERY_MIN_STARS: z.coerce.number().int().min(0).default(100),
   ISSUE_SYNC_MAX_REPOS: z.coerce.number().int().min(1).default(300),
+
+  // "Sign in with GitHub" (Phase 2). Leave empty to disable GitHub login.
+  GITHUB_CLIENT_ID: optionalString,
+  GITHUB_CLIENT_SECRET: optionalString,
+  // Public URL of the web app: OAuth redirects land here (defaults to the first CLIENT_ORIGINS entry).
+  APP_URL: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
 });
 
 const loadEnv = (source = process.env) => {
@@ -43,7 +52,12 @@ const loadEnv = (source = process.env) => {
       .join('\n');
     throw new Error(`Invalid environment configuration:\n${problems}\nSee backend/.env.example.`);
   }
-  return Object.freeze(result.data);
+  const data = result.data;
+  return Object.freeze({
+    ...data,
+    APP_URL: (data.APP_URL || data.CLIENT_ORIGINS[0]).replace(/\/$/, ''),
+    GITHUB_OAUTH_ENABLED: Boolean(data.GITHUB_CLIENT_ID && data.GITHUB_CLIENT_SECRET),
+  });
 };
 
 const env = loadEnv();

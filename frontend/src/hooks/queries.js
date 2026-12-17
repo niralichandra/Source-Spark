@@ -8,6 +8,14 @@ export const useStats = () =>
     staleTime: 5 * 60 * 1000,
   });
 
+/** Which sign-in methods the server supports, e.g. { github: true }. */
+export const useProviders = () =>
+  useQuery({
+    queryKey: ['auth', 'providers'],
+    queryFn: ({ signal }) => api.get('/auth/providers', { signal }).then((res) => res.data),
+    staleTime: Infinity,
+  });
+
 export const useProjectMeta = () =>
   useQuery({
     queryKey: ['projects', 'meta'],

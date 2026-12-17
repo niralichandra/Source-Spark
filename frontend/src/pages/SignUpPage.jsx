@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import api, { getErrorMessage } from '../api';
 import { useAuth } from '../context/AuthContext';
+import GitHubButton from '../components/GitHubButton';
 
 function SignUpPage() {
   const { login, isAuthenticated } = useAuth();
@@ -45,6 +46,10 @@ function SignUpPage() {
             <p className="auth-subtext">
               Already a member? <Link to="/signin">Log in</Link>
             </p>
+
+            <div className="auth-form auth-form--modern">
+              <GitHubButton label="Sign up with GitHub" />
+            </div>
 
             <form onSubmit={handleSubmit} className="auth-form auth-form--modern">
               <label>
