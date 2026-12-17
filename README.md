@@ -204,7 +204,7 @@ Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically 
 - **Backend:** any Node host (Render, Railway, Fly.io, …). Set `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_ORIGINS` and `APP_URL` (your frontend URL), `GITHUB_TOKEN`, and optionally `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET`. Run the worker as a separate background process, or set `RUN_WORKER_IN_API=true`.
 - **Recommended:** serve the API under the frontend's domain at `/api` (a rewrite rule on Vercel/Netlify, or nginx as in `docker-compose.yml`). Then the session cookie is first-party and browsers that block third-party cookies keep users signed in. Register the OAuth callback as `https://<your-frontend>/api/auth/github/callback`.
 
-## Roadmap
+## Roadmap and project history
 
 | Phase | Status |
 |---|---|
@@ -217,7 +217,53 @@ Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically 
 | 6 · Own ML difficulty model | Planned |
 | 7 · Public profiles + launch | 🟡 Profiles and contributor docs done; deployment pending |
 
-Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Source Spark started as a college group project: a React + Express app with sample data. It was then rebuilt step by step into the platform described here. Design details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### What each phase delivered
+
+**Phase 0: Foundation**
+- Security: secrets out of git, startup config validation (no weak or missing secrets), `helmet`, CORS allowlist, rate limiting, zod input validation, consistent error responses, and fixes for search-crash and pagination bugs
+- Real data instead of mock content (projects, stats, testimonials, heatmap); the Learning Guide links to real guides
+- Restructured backend, tests, GitHub Actions CI, one-command scripts, MIT license, documentation
+- Dependency upgrades for security fixes (Express 5, Mongoose 9, React Router 7) and mobile layout fixes
+
+**Phase 1: Live GitHub data**
+- A background worker discovers ~500 active repositories across 14 languages and syncs ~7,700 beginner issues on a schedule
+- Availability detection (assigned, claimed in comments, open PR, stale): only about 23% of "good first issues" turned out to be truly available
+- Activity, competition and health scores computed from real commits, PRs and maintainer response times; per-repository diversity in results; Docker Compose
+- Hardened by testing against live GitHub: query timeouts (a 20-minute sync became 4 minutes), secondary rate limits, stale job locks, lopsided levels
+
+**Phase 2: Identity**
+- Sign in with GitHub (minimal scope; the user's token is never stored); sessions in httpOnly, SameSite cookies
+- Developer profiles built from public GitHub activity (languages, stack, experience with reasons), onboarding, editable profile page
+- Saved items and interaction logging
+- Protections against account takeover via matching emails, login CSRF and open redirects
+
+**Phase 3: AI issue analysis**
+- Claude Haiku rates every issue: difficulty 1–5, type, skills, effort, summary, beginner-friendly / actionable / templated
+- Message Batches (half price), a daily budget cap, re-analysis only when an issue changes, structured outputs validated before storage
+- "Issue farm" detection hides repositories that mass-produce templated issues
+- A labeled evaluation set of 60 real issues (`ml/eval/`) to measure accuracy
+
+**Phase 4: Recommendations**
+- "For You": issues ranked by language, experience, interests, available time and repository health, each with plain-English reasons; "Not for me" feedback
+
+**Polish**
+- Issue and project detail pages, roadmap progress saved to the account, an admin System Status page, frontend component tests
+
+**Phase 5: Personal roadmaps**
+- "My Roadmap": five goals, each a plan of guides and real issues that ticks itself off when the user's pull request is merged; taken issues can be swapped
+
+**Phase 7: Community**
+- Opt-in public profiles with a real GitHub contribution heatmap; CONTRIBUTING, issue and PR templates, SECURITY policy
+
+Every feature is covered by automated tests (167 backend, 17 frontend, run in CI) and was checked in the browser, several against live GitHub data.
+
+### Next steps
+- **Validate AI analysis in production:** the pipeline is fully tested against a simulated model; run the evaluation (`npm run eval:analysis`) and review the first live batch
+- **Human-check the evaluation labels** in `ml/eval/issues.json`, which were drafted by an AI reviewer (contributions welcome, see [ml/README.md](ml/README.md))
+- **Deploy a public demo** (static frontend, API and worker on a Node host, MongoDB Atlas)
+- **Phase 6:** train an in-house difficulty model once enough real analysis results and user feedback exist
 
 ## Contributing
 
