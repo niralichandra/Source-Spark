@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { FiCheck, FiClock, FiExternalLink, FiMessageSquare, FiStar, FiX } from 'react-icons/fi';
 import { compactNumber, timeAgo } from '../lib/format';
 import SaveButton from './SaveButton';
@@ -57,9 +58,9 @@ function IssueCard({ issue, context = 'issues', onDismiss }) {
       </div>
 
       <h3 className="issue-card__title">
-        <a href={issue.url} target="_blank" rel="noreferrer" onClick={logOpen}>
+        <Link to={`/dashboard/issues/${issue._id}`}>
           {issue.title} <span className="issue-card__number">#{issue.number}</span>
-        </a>
+        </Link>
       </h3>
 
       {issue.recommendation?.reasons?.length ? (

@@ -10,12 +10,13 @@
 - **For You:** a personal feed of issues ranked by how well they fit your languages, experience, interests and available time, and how welcoming the project is, each with a short "why this fits you". "Not for me" hides an issue and teaches the feed
 - **AI issue analysis:** every beginner issue gets an AI-estimated difficulty (1–5), effort, required skills and a one-line summary (Claude Haiku, batched, with a daily spending cap). Mass-produced "issue farms" are detected and hidden
 - **Personalized issue search:** Find Issues starts from your profile's languages and a difficulty range that matches your experience
+- **Issue and project pages:** what an issue needs, why it is (or isn't) available, and how newcomer-friendly its project is (reply times, newcomer merge rate, activity, contributing guide)
 - **Saved items:** bookmark issues and projects for later
 - **Live GitHub data:** hundreds of active repositories that label beginner issues, discovered across 14 languages and refreshed automatically
 - **Find Issues:** beginner-friendly issues that are *actually available*: nobody assigned, nobody asking to take them, no open pull request already fixing them, and not stale
 - **Computed project signals:** activity, competition and newcomer-friendliness calculated from real commits, merged pull requests and maintainer response times
 - **Project explorer:** search and filter projects by language, tech stack, activity and competition level, with sorting and pagination
-- **Contributor roadmap:** 16 steps from "what is open source" to "apply to GSoC", each linked to a trusted guide, with progress tracking
+- **Contributor roadmap:** 16 steps from "what is open source" to "apply to GSoC", each linked to a trusted guide, with progress saved to your account
 - **Mentorship programs:** GSoC, Outreachy, LFX, MLH Fellowship, Season of KDE
 - **Accounts:** GitHub or email/password, with sessions in secure httpOnly cookies
 - **Responsive:** works on desktop and mobile
@@ -29,7 +30,7 @@
 | AI | Claude Haiku 5.5 via the Anthropic API (Message Batches, structured outputs) |
 | Database | MongoDB (local or Atlas) |
 | Auth | GitHub OAuth, JWT in httpOnly cookies, bcrypt |
-| Tests / CI | Vitest, Supertest, mongodb-memory-server, GitHub Actions |
+| Tests / CI | Vitest, Supertest, mongodb-memory-server, Testing Library, GitHub Actions |
 
 ## Getting started
 
@@ -88,6 +89,10 @@ The sync runs as a background worker: repositories are refreshed daily and issue
 - `npm run dev:all` runs the API, the web app **and** the worker together.
 - In production, run the worker as its own process (`npm run worker --prefix backend`), or set `RUN_WORKER_IN_API=true` to run it inside the API process on hosts without background workers.
 
+### System status page
+
+Add your email (or GitHub login) to `ADMIN_EMAILS` / `ADMIN_GITHUB_LOGINS` in `backend/.env` and an **Admin** link appears in the sidebar: background job runs and failures, AI spend against the daily budget, recent analysis batches, data counts, detected issue farms and user activity.
+
 ### Optional: AI issue analysis
 
 Set `ANTHROPIC_API_KEY` in `backend/.env` (create a key at [console.anthropic.com](https://console.anthropic.com), and set a spend limit there too). The worker then analyzes new and changed issues with **Claude Haiku 5.5**:
@@ -120,7 +125,7 @@ Run from the repository root:
 | `npm run analyze --prefix backend` | Analyze new or changed issues with Claude once and wait for the batch |
 | `npm run eval:analysis --prefix backend` | Measure analysis accuracy against the labeled eval set (see [ml/README.md](ml/README.md)) |
 | `npm run seed` | Create the demo account, and sample projects if nothing has been synced yet |
-| `npm test` | Run the backend test suite (uses an in-memory MongoDB, no setup needed) |
+| `npm test` | Run the backend tests (in-memory MongoDB, no setup needed) and the frontend component tests |
 | `npm run lint` | Lint backend and frontend |
 | `npm run build` | Build the frontend for production |
 
@@ -170,6 +175,8 @@ Base URL: `http://localhost:5000/api`
 | GET | `/me/saved` · `/me/saved/ids` | Saved issues and projects |
 | POST | `/me/saved` | Save `{ itemType: "issue" \| "project", itemId }` |
 | DELETE | `/me/saved/:itemType/:itemId` | Remove a saved item |
+| PUT | `/me/roadmap` | Save completed roadmap modules `{ completed: [ids] }` |
+| GET | `/admin/status` | Background jobs, AI spend, data and user counts (admins only, see `ADMIN_EMAILS` / `ADMIN_GITHUB_LOGINS`) |
 | POST | `/me/interactions` | Record `{ itemType, itemId, action: "open" \| "dismiss" \| "start" }` |
 | GET | `/projects` | List projects. Query: `search`, `language`, `techStack` (comma-separated), `activityLevel`, `competitionLevel`, `sort` (`stars` \| `issues` \| `activity` \| `updated` \| `name`), `page`, `limit` (max 50) |
 | GET | `/projects/meta` | Available filter values with counts |
@@ -177,7 +184,7 @@ Base URL: `http://localhost:5000/api`
 | GET | `/issues` | Open beginner issues, with AI `analysis` when available. Query: `search`, `language`, `category` (`good-first-issue`, `help-wanted`, `documentation`, `bug`, `enhancement`), `difficulty` (1–5, comma-separated), `availability` (`open` by default, or `claimed`, `in_progress`, `stale`, `all`), `hideTemplated` (default `true`), `repo` (`owner/name`), `maxPerRepo`, `sort` (`updated` \| `newest` \| `least_discussed` \| `stars` \| `easiest`), `page`, `limit` (max 50) |
 | GET | `/recommendations/issues` | Personalized issues for the signed-in user, each with `recommendation: { score, reasons }` (`?limit=`, max 50) |
 | GET | `/issues/meta` | Issue filter values with counts |
-| GET | `/issues/:id` | One issue |
+| GET | `/issues/:id` | One issue, with its project's health signals and related open issues |
 | GET | `/stats` | Totals (projects, available issues, languages) and last sync times |
 
 Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically and page scripts can't read it. `/me` endpoints require a session. Errors always have the shape `{ "error": { "code": "...", "message": "..." } }`.

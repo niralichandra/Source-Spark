@@ -1,5 +1,6 @@
 const { z } = require('zod');
 const Issue = require('../models/Issue');
+const Project = require('../models/Project');
 const { AVAILABILITY } = require('../models/Issue');
 const { ISSUE_CATEGORIES } = require('../services/scoring/issueAvailability');
 const escapeRegex = require('../utils/escapeRegex');
@@ -161,6 +162,10 @@ const getIssueMeta = async (req, res) => {
 
 const idParamsSchema = z.object({ id: z.string() });
 
+const PROJECT_DETAIL_FIELDS =
+  'name fullName description repoUrl homepage language techStack license stars forks newcomerIssueCount ' +
+  'hasContributingGuide hasCodeOfConduct metrics activityLevel competitionLevel lastUpdated issueFarm';
+
 const getIssue = async (req, res) => {
   const { id } = req.validated.params;
   if (!/^[a-f\d]{24}$/i.test(id)) throw notFound('Issue not found');
@@ -168,7 +173,22 @@ const getIssue = async (req, res) => {
   const issue = await Issue.findById(id).select('-contentHash');
   if (!issue) throw notFound('Issue not found');
 
-  res.json({ issue });
+  // Context for the detail page: the project's health signals, and other open issues from the same repository.
+  const [project, related] = await Promise.all([
+    Project.findById(issue.project).select(PROJECT_DETAIL_FIELDS),
+    Issue.find({
+      project: issue.project,
+      _id: { $ne: issue._id },
+      state: 'open',
+      availability: 'open',
+      'analysis.templated': { $ne: true },
+    })
+      .sort({ 'analysis.difficulty': 1, lastActivityAt: -1 })
+      .limit(4)
+      .select(LIST_FIELDS),
+  ]);
+
+  res.json({ issue, project, related });
 };
 
 module.exports = { listIssues, getIssueMeta, getIssue, listQuerySchema, idParamsSchema };

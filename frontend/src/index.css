@@ -2380,3 +2380,274 @@ a.sidebar-user:hover {
   color: #93c5fd;
   text-decoration: underline;
 }
+
+/* ---- Detail pages and admin ---- */
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.detail-main,
+.detail-side,
+.detail-related {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.detail-related h3,
+.detail-card h3 {
+  margin: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.detail-card {
+  border-radius: 22px;
+  padding: 1.3rem 1.4rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.detail-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.detail-card h2 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+}
+
+.detail-card .eyebrow a {
+  color: #c4b5fd;
+}
+
+.detail-section {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.detail-section p {
+  margin: 0;
+}
+
+.issue-body {
+  white-space: pre-wrap;
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+
+.detail-cta {
+  justify-self: start;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.availability-note {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.availability-note span {
+  color: #cbd5e1;
+  font-size: 0.92rem;
+}
+
+.availability-note--claimed {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.availability-note--in_progress {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.availability-note--stale {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.analysis-facts,
+.health-facts {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.analysis-facts {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.analysis-facts div,
+.health-facts div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.analysis-facts dt,
+.health-facts dt {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.analysis-facts dd,
+.health-facts dd {
+  margin: 0;
+  text-transform: none;
+}
+
+.health-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.health-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3rem;
+  color: #94a3b8;
+}
+
+.health-checks li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.health-checks li.ok {
+  color: #d1fae5;
+}
+
+.health-checks li.ok svg {
+  color: #4ade80;
+}
+
+.project-card h3 a:hover,
+.issue-card__title a:hover {
+  color: #ddd6fe;
+  text-decoration: underline;
+}
+
+.admin-card {
+  border-radius: 20px;
+  padding: 1.1rem 1.3rem;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.admin-card h3,
+.admin-card h4,
+.admin-card p {
+  margin: 0;
+}
+
+.admin-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid rgba(46, 56, 70, 0.9);
+}
+
+.admin-table th {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.admin-table .bad {
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+.run-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.run-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.run-dot--success { background: #22c55e; }
+.run-dot--failed { background: #ef4444; }
+.run-dot--running { background: #eab308; }
+
+.config-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.config-flag--on {
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.plain-list {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  color: #cbd5e1;
+}
+
+@media (max-width: 1100px) {
+  .detail-layout,
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

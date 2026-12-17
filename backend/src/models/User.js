@@ -58,6 +58,8 @@ const userSchema = new mongoose.Schema(
     githubLogin: String,
     profile: { type: profileSchema, default: () => ({}) },
     onboardedAt: Date,
+    // Completed contributor-roadmap modules (ids from the frontend's roadmap list).
+    roadmapProgress: { type: [String], default: [] },
     lastLoginAt: Date,
   },
   {

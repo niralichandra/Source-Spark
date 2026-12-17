@@ -12,7 +12,9 @@ function ProjectCard({ project, context = 'projects' }) {
     <article className="project-card">
       <div className="project-card__header">
         <div>
-          <h3>{project.name}</h3>
+          <h3>
+            <Link to={`/dashboard/projects/${project._id}`}>{project.name}</Link>
+          </h3>
           {project.fullName && project.fullName.split('/')[1] !== project.name ? (
             <p className="project-card__fullname">{project.fullName}</p>
           ) : null}

@@ -54,6 +54,22 @@ const refreshProfile = async (req, res) => {
   res.json({ user: toPublicUser(user) });
 };
 
+// ---- Contributor roadmap progress -----------------------------------------------------------------
+
+const roadmapSchema = z
+  .object({
+    completed: z.array(z.string().regex(/^[a-z0-9-]{1,40}$/, 'Invalid module id')).max(100),
+  })
+  .strict();
+
+/** Replaces the list of completed roadmap modules (the client sends the full list). */
+const updateRoadmapProgress = async (req, res) => {
+  const user = await User.findById(req.user._id).select('+password');
+  user.roadmapProgress = [...new Set(req.validated.body.completed)];
+  await user.save();
+  res.json({ user: toPublicUser(user) });
+};
+
 // ---- Saved items ---------------------------------------------------------------------------------
 
 const savedBodySchema = z.object({ itemType: z.enum(ITEM_TYPES), itemId: objectId });
@@ -127,6 +143,8 @@ const recordInteraction = async (req, res) => {
 module.exports = {
   updateProfile,
   refreshProfile,
+  updateRoadmapProgress,
+  roadmapSchema,
   saveItem,
   unsaveItem,
   savedIds,
