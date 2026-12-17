@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { FiBookmark, FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMenu, FiSearch, FiSettings, FiStar, FiTarget, FiUser, FiX } from 'react-icons/fi';
+import { FiBookmark, FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMap, FiMenu, FiSearch, FiSettings, FiStar, FiTarget, FiUser, FiX } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { to: '/dashboard/home', label: 'Home', title: 'Dashboard', icon: FiLayout },
   { to: '/dashboard/for-you', label: 'For You', title: 'For You', icon: FiStar },
+  { to: '/dashboard/roadmap', label: 'My Roadmap', title: 'My Roadmap', icon: FiMap },
   { to: '/dashboard/issues', label: 'Find Issues', title: 'Find Issues', icon: FiTarget },
   { to: '/dashboard/projects', label: 'OSS Projects', title: 'OSS Projects', icon: FiSearch },
-  { to: '/dashboard/sheet', label: 'OSS Sheet', title: 'Contributor Roadmap', icon: FiGrid },
+  { to: '/dashboard/sheet', label: 'Learning Guide', title: 'Learning Guide', icon: FiGrid },
   { to: '/dashboard/oss-programs', label: 'OSS Programs', title: 'OSS Programs', icon: FiBookOpen },
   { to: '/dashboard/saved', label: 'Saved', title: 'Saved', icon: FiBookmark },
   { to: '/dashboard/profile', label: 'Profile', title: 'Your Profile', icon: FiUser },

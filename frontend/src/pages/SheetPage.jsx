@@ -204,7 +204,7 @@ function SheetPage() {
     <div className="sheet-page glass-card">
       <div className="sheet-hero">
         <div>
-          <p className="sheet-hero__kicker">Contributor Roadmap</p>
+          <p className="sheet-hero__kicker">Learning Guide</p>
           <h2>From zero to your first merged PR</h2>
           <p>Work through each module, read the linked guide, and tick it off when you are done.</p>
         </div>

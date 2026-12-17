@@ -47,6 +47,9 @@ const envSchema = z.object({
   ANALYSIS_MAX_PER_BATCH: z.coerce.number().int().min(1).max(100000).default(5000),
   ANALYSIS_EVERY_MINUTES: z.coerce.number().positive().default(15),
 
+  // How often roadmap issue steps are checked for the user's merged pull requests (needs GITHUB_TOKEN).
+  ROADMAP_CHECK_EVERY_HOURS: z.coerce.number().positive().default(6),
+
   // Accounts that can see the admin status page: comma-separated emails and/or GitHub logins.
   ADMIN_EMAILS: csvList.default([]),
   ADMIN_GITHUB_LOGINS: csvList.default([]),

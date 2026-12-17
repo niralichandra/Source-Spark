@@ -3,6 +3,7 @@ const { GitHubClient } = require('../services/github/client');
 const { syncRepos } = require('./syncRepos');
 const { syncIssues } = require('./syncIssues');
 const { analyzeIssues } = require('./analyzeIssues');
+const { checkRoadmaps } = require('./checkRoadmaps');
 const { runJob, lastSuccess } = require('./runJob');
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -30,6 +31,11 @@ const buildJobs = (env, logger, options = {}) => {
       name: 'sync-issues',
       intervalMs: env.SYNC_ISSUES_EVERY_HOURS * HOUR_MS,
       run: () => syncIssues({ github: makeClient(), config: { maxRepos: env.ISSUE_SYNC_MAX_REPOS }, logger }),
+    });
+    jobs.push({
+      name: 'check-roadmaps',
+      intervalMs: env.ROADMAP_CHECK_EVERY_HOURS * HOUR_MS,
+      run: () => checkRoadmaps({ github: makeClient(), logger }),
     });
   }
 

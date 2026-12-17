@@ -2,12 +2,13 @@
 
 **Find your way into open source.** Source Spark helps developers discover open-source projects that match their stack and skill level, compare how active and competitive they are, and follow a guided roadmap from zero to a first merged pull request.
 
-> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: personalized learning roadmaps and an in-house difficulty model.
+> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: an in-house difficulty model and public developer profiles.
 
 ## Features
 
 - **Sign in with GitHub:** your profile (languages, stack, experience level) is built automatically from your public repositories and merged pull requests, and you can adjust it any time
 - **For You:** a personal feed of issues ranked by how well they fit your languages, experience, interests and available time, and how welcoming the project is, each with a short "why this fits you". "Not for me" hides an issue and teaches the feed
+- **My Roadmap:** pick a goal (first PR, regular contributor, GSoC/Outreachy prep, learn a language, portfolio) and get a step-by-step plan of guides and real, currently available issues chosen for you. Steps tick themselves when your merged pull request closes an issue, and taken issues can be swapped with one click
 - **AI issue analysis:** every beginner issue gets an AI-estimated difficulty (1–5), effort, required skills and a one-line summary (Claude Haiku, batched, with a daily spending cap). Mass-produced "issue farms" are detected and hidden
 - **Personalized issue search:** Find Issues starts from your profile's languages and a difficulty range that matches your experience
 - **Issue and project pages:** what an issue needs, why it is (or isn't) available, and how newcomer-friendly its project is (reply times, newcomer merge rate, activity, contributing guide)
@@ -16,7 +17,7 @@
 - **Find Issues:** beginner-friendly issues that are *actually available*: nobody assigned, nobody asking to take them, no open pull request already fixing them, and not stale
 - **Computed project signals:** activity, competition and newcomer-friendliness calculated from real commits, merged pull requests and maintainer response times
 - **Project explorer:** search and filter projects by language, tech stack, activity and competition level, with sorting and pagination
-- **Contributor roadmap:** 16 steps from "what is open source" to "apply to GSoC", each linked to a trusted guide, with progress saved to your account
+- **Learning guide:** 16 steps from "what is open source" to "apply to GSoC", each linked to a trusted guide, with progress saved to your account
 - **Mentorship programs:** GSoC, Outreachy, LFX, MLH Fellowship, Season of KDE
 - **Accounts:** GitHub or email/password, with sessions in secure httpOnly cookies
 - **Responsive:** works on desktop and mobile
@@ -175,6 +176,11 @@ Base URL: `http://localhost:5000/api`
 | GET | `/me/saved` · `/me/saved/ids` | Saved issues and projects |
 | POST | `/me/saved` | Save `{ itemType: "issue" \| "project", itemId }` |
 | DELETE | `/me/saved/:itemType/:itemId` | Remove a saved item |
+| GET | `/roadmaps/goals` | Available roadmap goals |
+| POST | `/roadmaps` | Build a roadmap `{ goal, language? }` (replaces the active one; max 10 a day) |
+| GET | `/roadmaps/current` | The active roadmap with live issue status and progress |
+| PATCH | `/roadmaps/current/steps/:key` | Set a step's status: `todo`, `done` or `skipped` |
+| POST | `/roadmaps/current/steps/:key/replace` | Swap a taken issue for another matching one |
 | PUT | `/me/roadmap` | Save completed roadmap modules `{ completed: [ids] }` |
 | GET | `/admin/status` | Background jobs, AI spend, data and user counts (admins only, see `ADMIN_EMAILS` / `ADMIN_GITHUB_LOGINS`) |
 | POST | `/me/interactions` | Record `{ itemType, itemId, action: "open" \| "dismiss" \| "start" }` |
@@ -204,7 +210,7 @@ Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically 
 | 2 · GitHub sign-in + developer profiles | ✅ Done |
 | 3 · AI issue analysis (difficulty, skills, summary) | ✅ Done |
 | 4 · Personalized recommendations | ✅ Done |
-| 5 · Personalized learning roadmaps | Planned |
+| 5 · Personalized learning roadmaps | ✅ Done |
 | 6 · Own ML difficulty model | Planned |
 | 7 · Public profiles + launch | Planned |
 

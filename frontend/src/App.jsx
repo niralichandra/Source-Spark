@@ -17,6 +17,7 @@ import ForYouPage from './pages/ForYouPage';
 import IssueDetailPage from './pages/IssueDetailPage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import AdminPage from './pages/AdminPage';
+import RoadmapPage from './pages/RoadmapPage';
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
             <Route index element={<Navigate to="home" replace />} />
             <Route path="home" element={<DashboardHome />} />
             <Route path="for-you" element={<ForYouPage />} />
+            <Route path="roadmap" element={<RoadmapPage />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="projects/:id" element={<ProjectDetailPage />} />
             <Route path="issues" element={<IssuesPage />} />
