@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiCheck, FiExternalLink, FiSearch } from 'react-icons/fi';
+import api, { getErrorMessage } from '../api';
+import { useAuth } from '../context/AuthContext';
 
-// Progress is stored in this browser for now; it moves to the user's account in a later phase.
-const STORAGE_KEY = 'sheet-progress-v2';
+// Progress is saved to the account. Older versions kept it in this browser under this key:
+// it is merged into the account once, then removed.
+const LEGACY_STORAGE_KEY = 'sheet-progress-v2';
 
 const modules = [
   {
@@ -109,12 +112,21 @@ const modules = [
   },
 ];
 
-const loadProgress = () => {
+/** Module ids completed in the old browser-only version, if any. */
+const readLegacyProgress = () => {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : {};
+    const saved = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}');
+    return Object.keys(saved).filter((id) => saved[id] && modules.some((module) => module.id === id));
   } catch {
-    return {};
+    return [];
+  }
+};
+
+const clearLegacyProgress = () => {
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    // Nothing to clear.
   }
 };
 
@@ -135,16 +147,42 @@ function ResourceLink({ resource }) {
 }
 
 function SheetPage() {
+  const { user, setUser } = useAuth();
   const [search, setSearch] = useState('');
-  const [doneMap, setDoneMap] = useState(loadProgress);
+  const [error, setError] = useState('');
+  const completed = useMemo(() => new Set(user?.roadmapProgress ?? []), [user]);
 
+  const saveProgress = (next) => {
+    const previous = user;
+    // Optimistic: tick immediately, roll back if saving fails.
+    setUser({ ...user, roadmapProgress: next });
+    setError('');
+    return api
+      .put('/me/roadmap', { completed: next })
+      .then(({ data }) => setUser(data.user))
+      .catch((err) => {
+        setUser(previous);
+        setError(getErrorMessage(err, 'Could not save your progress'));
+      });
+  };
+
+  // One-time move of progress from the old browser-only storage into the account.
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap));
-    } catch {
-      // Storage unavailable: progress lasts for this session only.
-    }
-  }, [doneMap]);
+    const legacy = readLegacyProgress();
+    if (legacy.length === 0) return;
+    const merged = [...new Set([...(user?.roadmapProgress ?? []), ...legacy])];
+    api
+      .put('/me/roadmap', { completed: merged })
+      .then(({ data }) => {
+        setUser(data.user);
+        clearLegacyProgress();
+      })
+      .catch(() => {
+        // Keep the local copy and try again next visit.
+      });
+    // Runs once on mount by design.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const visibleModules = useMemo(() => {
     const text = search.trim().toLowerCase();
@@ -154,11 +192,12 @@ function SheetPage() {
   }, [search]);
 
   // Progress always reflects the whole roadmap, not just the modules matching the search.
-  const completedCount = modules.filter((module) => doneMap[module.id]).length;
+  const completedCount = modules.filter((module) => completed.has(module.id)).length;
   const completionPercentage = Math.round((completedCount / modules.length) * 100);
 
   const toggleDone = (id) => {
-    setDoneMap((current) => ({ ...current, [id]: !current[id] }));
+    const next = completed.has(id) ? [...completed].filter((item) => item !== id) : [...completed, id];
+    saveProgress(next);
   };
 
   return (
@@ -185,6 +224,8 @@ function SheetPage() {
         </div>
       </div>
 
+      {error ? <div className="error-box" role="alert">{error}</div> : null}
+
       <div className="sheet-toolbar">
         <label className="search-field search-field--wide sheet-search">
           <FiSearch />
@@ -209,7 +250,7 @@ function SheetPage() {
           </thead>
           <tbody>
             {visibleModules.map((module) => (
-              <tr key={module.id} className={doneMap[module.id] ? 'is-done' : ''}>
+              <tr key={module.id} className={completed.has(module.id) ? 'is-done' : ''}>
                 <td>{module.number}</td>
                 <td>{module.title}</td>
                 <td>
@@ -218,12 +259,12 @@ function SheetPage() {
                 <td>
                   <button
                     type="button"
-                    className={`done-toggle ${doneMap[module.id] ? 'done-toggle--active' : ''}`}
+                    className={`done-toggle ${completed.has(module.id) ? 'done-toggle--active' : ''}`}
                     onClick={() => toggleDone(module.id)}
-                    aria-pressed={Boolean(doneMap[module.id])}
+                    aria-pressed={Boolean(completed.has(module.id))}
                     aria-label={`Mark "${module.title}" as done`}
                   >
-                    {doneMap[module.id] ? <FiCheck /> : null}
+                    {completed.has(module.id) ? <FiCheck /> : null}
                   </button>
                 </td>
               </tr>

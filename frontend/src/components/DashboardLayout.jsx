@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { FiBookmark, FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMenu, FiSearch, FiStar, FiTarget, FiUser, FiX } from 'react-icons/fi';
+import { FiBookmark, FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMenu, FiSearch, FiSettings, FiStar, FiTarget, FiUser, FiX } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
@@ -14,12 +14,24 @@ const navItems = [
   { to: '/dashboard/profile', label: 'Profile', title: 'Your Profile', icon: FiUser },
 ];
 
+const adminItem = { to: '/dashboard/admin', label: 'Admin', title: 'System Status', icon: FiSettings };
+
+// Detail pages take their section's title.
+const DETAIL_TITLES = [
+  { prefix: '/dashboard/issues/', title: 'Issue' },
+  { prefix: '/dashboard/projects/', title: 'Project' },
+];
+
 function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const title = navItems.find((item) => item.to === location.pathname)?.title || 'Dashboard';
+  const items = user?.isAdmin ? [...navItems, adminItem] : navItems;
+  const title =
+    items.find((item) => item.to === location.pathname)?.title ||
+    DETAIL_TITLES.find((entry) => location.pathname.startsWith(entry.prefix))?.title ||
+    'Dashboard';
 
   return (
     <div className="dashboard-shell">
@@ -43,7 +55,7 @@ function DashboardLayout() {
         </div>
 
         <nav className="sidebar-nav" id="sidebar-nav">
-          {navItems.map((item) => {
+          {items.map((item) => {
             const NavIcon = item.icon;
 
             return (

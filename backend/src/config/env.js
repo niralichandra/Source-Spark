@@ -47,6 +47,10 @@ const envSchema = z.object({
   ANALYSIS_MAX_PER_BATCH: z.coerce.number().int().min(1).max(100000).default(5000),
   ANALYSIS_EVERY_MINUTES: z.coerce.number().positive().default(15),
 
+  // Accounts that can see the admin status page: comma-separated emails and/or GitHub logins.
+  ADMIN_EMAILS: csvList.default([]),
+  ADMIN_GITHUB_LOGINS: csvList.default([]),
+
   // Public URL of the web app: OAuth redirects land here (defaults to the first CLIENT_ORIGINS entry).
   APP_URL: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
 });

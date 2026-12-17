@@ -7,3 +7,5 @@ process.env.CLIENT_ORIGINS = 'http://localhost:5173';
 // Enables "Sign in with GitHub" in tests; GitHub itself is faked by stubbing fetch.
 process.env.GITHUB_CLIENT_ID = 'test-client-id';
 process.env.GITHUB_CLIENT_SECRET = 'test-client-secret';
+// Admin access for tests (see test/polish.test.js).
+process.env.ADMIN_EMAILS = 'admin@example.com';

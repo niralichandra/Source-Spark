@@ -45,6 +45,13 @@ const githubStartSchema = z.object({
   link: z.enum(['1']).optional(),
 });
 
+/** Admins are configured by email or GitHub login (ADMIN_EMAILS / ADMIN_GITHUB_LOGINS). */
+const isAdmin = (user) =>
+  Boolean(user) &&
+  (env.ADMIN_EMAILS.map((value) => value.toLowerCase()).includes(user.email) ||
+    (Boolean(user.githubLogin) &&
+      env.ADMIN_GITHUB_LOGINS.map((value) => value.toLowerCase()).includes(user.githubLogin.toLowerCase())));
+
 const avatarFor = (name) => `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(name)}`;
 
 const toPublicUser = (user) => ({
@@ -56,6 +63,8 @@ const toPublicUser = (user) => ({
   hasPassword: Boolean(user.password) || undefined,
   profile: user.profile || {},
   onboarded: Boolean(user.onboardedAt),
+  roadmapProgress: user.roadmapProgress ?? [],
+  isAdmin: isAdmin(user),
   createdAt: user.createdAt,
 });
 
@@ -218,6 +227,7 @@ module.exports = {
   githubCallback,
   refreshDetectedProfile,
   toPublicUser,
+  isAdmin,
   registerSchema,
   loginSchema,
   githubStartSchema,
