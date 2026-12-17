@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup help
+    url: https://github.com/niralichandra/Source-Spark#getting-started
+    about: Most setup questions are answered in the README's Getting started section.
