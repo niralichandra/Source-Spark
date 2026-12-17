@@ -1,4 +1,4 @@
-import { FiExternalLink, FiMessageSquare, FiStar } from 'react-icons/fi';
+import { FiClock, FiExternalLink, FiMessageSquare, FiStar } from 'react-icons/fi';
 import { compactNumber, timeAgo } from '../lib/format';
 import SaveButton from './SaveButton';
 import { recordInteraction } from '../hooks/useSaved';
@@ -10,11 +10,29 @@ const AVAILABILITY = {
   stale: { label: 'Stale', className: 'status-chip--stale' },
 };
 
+const DIFFICULTY_LABELS = { 1: 'Trivial', 2: 'Easy', 3: 'Medium', 4: 'Hard', 5: 'Expert' };
+
+const EFFORT_LABELS = { hours: 'A few hours', day: 'About a day', days: 'A few days', 'week+': 'A week or more' };
+
 // GitHub label colors are hex without '#'. Use them as an accent, keeping text readable on the dark theme.
 const labelStyle = (color) => (/^[0-9a-f]{6}$/i.test(color || '') ? { '--label-color': `#${color}` } : undefined);
 
+function DifficultyBadge({ level }) {
+  return (
+    <span className={`difficulty-badge difficulty-badge--${level}`} title={`AI-estimated difficulty: ${level} of 5`}>
+      <span className="difficulty-dots" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((dot) => (
+          <i key={dot} className={dot <= level ? 'on' : ''} />
+        ))}
+      </span>
+      {DIFFICULTY_LABELS[level]}
+    </span>
+  );
+}
+
 function IssueCard({ issue, context = 'issues' }) {
   const status = AVAILABILITY[issue.availability] || AVAILABILITY.open;
+  const analysis = issue.analysis?.difficulty ? issue.analysis : null;
   const logOpen = () => recordInteraction('issue', issue._id, 'open', context);
 
   return (
@@ -37,6 +55,23 @@ function IssueCard({ issue, context = 'issues' }) {
           {issue.title} <span className="issue-card__number">#{issue.number}</span>
         </a>
       </h3>
+
+      {analysis ? (
+        <div className="issue-card__analysis">
+          <p className="issue-card__summary">{analysis.summary}</p>
+          <div className="label-row">
+            <DifficultyBadge level={analysis.difficulty} />
+            {analysis.effort ? (
+              <span className="effort-chip" title="AI-estimated effort for someone new to this codebase">
+                <FiClock /> {EFFORT_LABELS[analysis.effort]}
+              </span>
+            ) : null}
+            {(analysis.skills ?? []).slice(0, 4).map((skill) => (
+              <span key={skill} className="skill-chip">{skill}</span>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {issue.labels?.length ? (
         <div className="label-row">

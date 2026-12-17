@@ -24,7 +24,18 @@ const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest' },
   { value: 'least_discussed', label: 'Least discussed' },
   { value: 'stars', label: 'Most popular repos' },
+  { value: 'easiest', label: 'Easiest first' },
 ];
+
+// AI difficulty bands (1-5 scale) shown as three simple choices.
+const DIFFICULTY_BANDS = [
+  { value: 'easy', label: 'Easy', levels: [1, 2] },
+  { value: 'medium', label: 'Medium', levels: [3] },
+  { value: 'hard', label: 'Hard', levels: [4, 5] },
+];
+
+// Sensible starting point from the profile's experience level (advanced users see everything).
+const DEFAULT_BANDS = { beginner: ['easy'], intermediate: ['easy', 'medium'], advanced: [] };
 
 const toggle = (values, value) =>
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
@@ -46,6 +57,9 @@ function IssuesPage() {
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [sort, setSort] = useState('updated');
   const [showAllLanguages, setShowAllLanguages] = useState(false);
+  const myBands = DEFAULT_BANDS[user?.profile?.experience] ?? [];
+  const [bands, setBands] = useState(myBands);
+  const [hideTemplated, setHideTemplated] = useState(true);
 
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const stats = useStats();
@@ -55,6 +69,13 @@ function IssuesPage() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // Difficulty filters only make sense once issues have been analyzed.
+  const analysisAvailable = (meta.data?.analyzed ?? 0) > 0;
+  const difficultyLevels = analysisAvailable
+    ? DIFFICULTY_BANDS.filter((band) => bands.includes(band.value)).flatMap((band) => band.levels)
+    : [];
+  const difficultyParam = difficultyLevels.join(',');
+
   const filters = useMemo(
     () => ({
       search: debouncedSearch || undefined,
@@ -62,11 +83,13 @@ function IssuesPage() {
       category: categories.join(',') || undefined,
       availability: onlyAvailable ? 'open' : 'all',
       repo: repo || undefined,
+      difficulty: difficultyParam || undefined,
+      hideTemplated: hideTemplated ? undefined : 'false',
       // A few repos mass-produce beginner issues; cap them so results stay varied (ignored for a single repo).
       maxPerRepo: 3,
-      sort,
+      sort: sort === 'easiest' && !analysisAvailable ? 'updated' : sort,
     }),
-    [debouncedSearch, languages, categories, onlyAvailable, repo, sort]
+    [debouncedSearch, languages, categories, onlyAvailable, repo, sort, difficultyParam, hideTemplated, analysisAvailable]
   );
 
   const issuesQuery = useInfiniteQuery({
@@ -94,6 +117,8 @@ function IssuesPage() {
     setCategories([]);
     setOnlyAvailable(true);
     setSort('updated');
+    setBands([]);
+    setHideTemplated(true);
     clearRepo();
   };
 
@@ -123,6 +148,37 @@ function IssuesPage() {
             <small>Hide issues that are assigned, claimed in comments, have an open PR, or are stale.</small>
           </span>
         </label>
+
+        {analysisAvailable ? (
+          <div className="filter-group">
+            <h4>Difficulty <span className="ai-tag" title="Estimated by AI from the issue text">AI</span></h4>
+            <div className="quick-filters">
+              {DIFFICULTY_BANDS.map((band) => {
+                const count = (meta.data?.difficulty ?? [])
+                  .filter((item) => band.levels.includes(item.value))
+                  .reduce((sum, item) => sum + item.count, 0);
+                return (
+                  <button
+                    key={band.value}
+                    type="button"
+                    className={`choice-chip ${bands.includes(band.value) ? 'choice-chip--on' : ''}`}
+                    aria-pressed={bands.includes(band.value)}
+                    onClick={() => setBands(toggle(bands, band.value))}
+                  >
+                    {band.label} <small className="pill-count">{count}</small>
+                  </button>
+                );
+              })}
+            </div>
+            {myBands.length && bands.join() === myBands.join() ? (
+              <small className="muted">Based on your experience level. Choose any, or none to see all.</small>
+            ) : null}
+            <label className="check-pill check-pill--plain">
+              <input type="checkbox" checked={hideTemplated} onChange={(event) => setHideTemplated(event.target.checked)} />
+              <span>Hide templated and mass-produced issues</span>
+            </label>
+          </div>
+        ) : null}
 
         <div className="filter-group">
           <h4>Type</h4>

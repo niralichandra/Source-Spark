@@ -27,6 +27,9 @@ services:
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       APP_URL: http://localhost:8080
+      # Optional AI issue analysis
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANALYSIS_DAILY_BUDGET_USD: ${ANALYSIS_DAILY_BUDGET_USD:-1}
     depends_on:
       mongo:
         condition: service_healthy

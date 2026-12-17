@@ -29,7 +29,14 @@ const listQuerySchema = z.object({
     z.enum([...AVAILABILITY, 'all']).default('open')
   ),
   repo: z.preprocess(emptyToUndefined, z.string().trim().max(140).optional()),
-  sort: z.preprocess(emptyToUndefined, z.enum(['updated', 'newest', 'least_discussed', 'stars']).default('updated')),
+  // AI-assessed difficulty (1-5). Only analyzed issues match when this is set.
+  difficulty: listParam(z.coerce.number().int().min(1).max(5)),
+  // Hide issues the AI judged templated, and repositories that mass-produce them (default on).
+  hideTemplated: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).default('true')).transform((value) => value === 'true'),
+  sort: z.preprocess(
+    emptyToUndefined,
+    z.enum(['updated', 'newest', 'least_discussed', 'stars', 'easiest']).default('updated')
+  ),
   // Keep at most N issues per repository, so a few repos that mass-produce issues can't flood the list.
   maxPerRepo: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(20).optional()),
   page: z.coerce.number().int().min(1, 'page must be 1 or greater').max(10000).default(1),
@@ -46,15 +53,25 @@ const SORTS = {
   newest: { githubCreatedAt: -1 },
   least_discussed: { commentCount: 1, lastActivityAt: -1 },
   stars: { 'repo.stars': -1, lastActivityAt: -1 },
+  easiest: { 'analysis.difficulty': 1, lastActivityAt: -1 },
 };
 
-const buildFilter = ({ search, language, category, availability, repo }) => {
+const buildFilter = ({ search, language, category, availability, repo, difficulty, hideTemplated, sort }) => {
   const filter = { state: 'open' };
 
   if (availability !== 'all') filter.availability = availability;
   if (language?.length) filter['repo.language'] = { $in: language };
   if (category?.length) filter.categories = { $in: category };
-  if (repo) filter['repo.fullName'] = new RegExp(`^${escapeRegex(repo)}$`, 'i');
+  if (difficulty?.length) filter['analysis.difficulty'] = { $in: difficulty };
+  // Sorting by difficulty only makes sense for analyzed issues (MongoDB would put missing values first).
+  if (sort === 'easiest' && !filter['analysis.difficulty']) filter['analysis.difficulty'] = { $exists: true };
+  if (repo) {
+    filter['repo.fullName'] = new RegExp(`^${escapeRegex(repo)}$`, 'i');
+  } else if (hideTemplated) {
+    // Not applied when looking at one repository on purpose.
+    filter['analysis.templated'] = { $ne: true };
+    filter['repo.issueFarm'] = { $ne: true };
+  }
 
   if (search) {
     const pattern = new RegExp(escapeRegex(search), 'i');
@@ -120,17 +137,26 @@ const getIssueMeta = async (req, res) => {
       { $project: { _id: 0, value: '$_id', count: 1 } },
     ]);
 
-  const [languages, categories, availability] = await Promise.all([
-    countBy('repo.language', { availability: 'open' }),
-    countBy('categories', { availability: 'open' }),
+  const visible = { availability: 'open', 'analysis.templated': { $ne: true }, 'repo.issueFarm': { $ne: true } };
+
+  const [languages, categories, availability, difficulty, analyzed] = await Promise.all([
+    countBy('repo.language', visible),
+    countBy('categories', visible),
     Issue.aggregate([
       { $match: { state: 'open' } },
       { $group: { _id: '$availability', count: { $sum: 1 } } },
       { $project: { _id: 0, value: '$_id', count: 1 } },
     ]),
+    Issue.aggregate([
+      { $match: { state: 'open', ...visible, 'analysis.difficulty': { $exists: true } } },
+      { $group: { _id: '$analysis.difficulty', count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, value: '$_id', count: 1 } },
+    ]),
+    Issue.countDocuments({ state: 'open', 'analysis.difficulty': { $exists: true } }),
   ]);
 
-  res.json({ languages, categories, availability, categoryOptions: ISSUE_CATEGORIES });
+  res.json({ languages, categories, availability, difficulty, analyzed, categoryOptions: ISSUE_CATEGORIES });
 };
 
 const idParamsSchema = z.object({ id: z.string() });

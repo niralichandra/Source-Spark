@@ -1,18 +1,22 @@
+const Anthropic = require('@anthropic-ai/sdk').default;
 const { GitHubClient } = require('../services/github/client');
 const { syncRepos } = require('./syncRepos');
 const { syncIssues } = require('./syncIssues');
+const { analyzeIssues } = require('./analyzeIssues');
 const { runJob, lastSuccess } = require('./runJob');
 
 const HOUR_MS = 60 * 60 * 1000;
 const TICK_MS = 5 * 60 * 1000;
 
-/** Job definitions, in dependency order (issues need repos). */
-const buildJobs = (env, logger) => {
+/** Job definitions, in dependency order (issues need repos; analysis needs issues). */
+const buildJobs = (env, logger, options = {}) => {
   // One retry is enough here: a batch that keeps failing is split into smaller batches instead.
   const makeClient = () => new GitHubClient({ token: env.GITHUB_TOKEN, logger, maxRetries: 1 });
 
-  return [
-    {
+  const jobs = [];
+
+  if (env.GITHUB_TOKEN) {
+    jobs.push({
       name: 'sync-repos',
       intervalMs: env.SYNC_REPOS_EVERY_HOURS * HOUR_MS,
       run: () =>
@@ -21,18 +25,41 @@ const buildJobs = (env, logger) => {
           config: { perQuery: env.DISCOVERY_PER_QUERY, minStars: env.DISCOVERY_MIN_STARS },
           logger,
         }),
-    },
-    {
+    });
+    jobs.push({
       name: 'sync-issues',
       intervalMs: env.SYNC_ISSUES_EVERY_HOURS * HOUR_MS,
       run: () => syncIssues({ github: makeClient(), config: { maxRepos: env.ISSUE_SYNC_MAX_REPOS }, logger }),
-    },
-  ];
+    });
+  }
+
+  if (env.ANTHROPIC_API_KEY) {
+    jobs.push({
+      name: 'analyze-issues',
+      // Runs often: each run is cheap when there is nothing to do, and collects finished batches promptly.
+      intervalMs: env.ANALYSIS_EVERY_MINUTES * 60 * 1000,
+      run: () => {
+        const llm = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+        return analyzeIssues({
+          llm,
+          config: {
+            model: env.ANALYSIS_MODEL,
+            dailyBudgetUsd: env.ANALYSIS_DAILY_BUDGET_USD,
+            maxPerBatch: env.ANALYSIS_MAX_PER_BATCH,
+            waitForBatch: Boolean(options.waitForBatch),
+          },
+          logger,
+        });
+      },
+    });
+  }
+
+  return jobs;
 };
 
 /** Runs the named jobs (or all) right now, one after another. */
-const runNow = async (env, names, logger = console) => {
-  const jobs = buildJobs(env, logger).filter((job) => !names?.length || names.includes(job.name));
+const runNow = async (env, names, logger = console, options = {}) => {
+  const jobs = buildJobs(env, logger, options).filter((job) => !names?.length || names.includes(job.name));
   const results = {};
   for (const job of jobs) {
     results[job.name] = await runJob(job.name, job.run, { logger });
@@ -70,9 +97,7 @@ const startScheduler = (env, logger = console) => {
 
   const timer = setInterval(tick, TICK_MS);
   tick();
-  logger.info(
-    `[scheduler] started: repos every ${env.SYNC_REPOS_EVERY_HOURS}h, issues every ${env.SYNC_ISSUES_EVERY_HOURS}h`
-  );
+  logger.info(`[scheduler] started: ${jobs.map((job) => `${job.name} every ${Math.round(job.intervalMs / 60000)}min`).join(', ')}`);
 
   return () => {
     stopped = true;

@@ -40,6 +40,13 @@ const envSchema = z.object({
   // "Sign in with GitHub" (Phase 2). Leave empty to disable GitHub login.
   GITHUB_CLIENT_ID: optionalString,
   GITHUB_CLIENT_SECRET: optionalString,
+  // AI issue analysis (Phase 3). Leave ANTHROPIC_API_KEY empty to disable.
+  ANTHROPIC_API_KEY: optionalString,
+  ANALYSIS_MODEL: z.string().default('claude-haiku-5-5'),
+  ANALYSIS_DAILY_BUDGET_USD: z.coerce.number().min(0).default(1),
+  ANALYSIS_MAX_PER_BATCH: z.coerce.number().int().min(1).max(100000).default(5000),
+  ANALYSIS_EVERY_MINUTES: z.coerce.number().positive().default(15),
+
   // Public URL of the web app: OAuth redirects land here (defaults to the first CLIENT_ORIGINS entry).
   APP_URL: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
 });
