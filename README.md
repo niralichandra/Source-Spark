@@ -179,7 +179,7 @@ Base URL: `http://localhost:5000/api`
 | GET | `/roadmaps/goals` | Available roadmap goals |
 | POST | `/roadmaps` | Build a roadmap `{ goal, language? }` (replaces the active one; max 10 a day) |
 | GET | `/roadmaps/current` | The active roadmap with live issue status and progress |
-| PATCH | `/roadmaps/current/steps/:key` | Set a step's status `{ status: "todo" | "done" | "skipped" }` |
+| PATCH | `/roadmaps/current/steps/:key` | Set a step's status: `todo`, `done` or `skipped` |
 | POST | `/roadmaps/current/steps/:key/replace` | Swap a taken issue for another matching one |
 | PUT | `/me/roadmap` | Save completed roadmap modules `{ completed: [ids] }` |
 | GET | `/admin/status` | Background jobs, AI spend, data and user counts (admins only, see `ADMIN_EMAILS` / `ADMIN_GITHUB_LOGINS`) |
