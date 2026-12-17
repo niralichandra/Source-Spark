@@ -6,6 +6,10 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "worker": "node src/worker.js",
+    "sync": "node src/worker.js --once",
+    "sync:repos": "node src/worker.js --once sync-repos",
+    "sync:issues": "node src/worker.js --once sync-issues",
     "seed": "node src/scripts/seed.js",
     "test": "vitest run",
     "test:watch": "vitest",

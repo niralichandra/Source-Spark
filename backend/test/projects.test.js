@@ -113,6 +113,12 @@ describe('GET /api/projects/:id', () => {
 describe('GET /api/stats', () => {
   it('returns real counts', async () => {
     const res = await request(app).get('/api/stats');
-    expect(res.body).toEqual({ projects: 63, languages: 4, techStacks: 2 });
+    expect(res.body).toEqual({
+      projects: 63,
+      languages: 4,
+      techStacks: 2,
+      openIssues: 0,
+      lastSync: { repos: null, issues: null },
+    });
   });
 });

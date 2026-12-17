@@ -47,6 +47,13 @@ describe('environment validation', () => {
     expect(() => loadEnv({ ...valid, JWT_SECRET: 'short' })).toThrow(/at least 32/);
   });
 
+  it('treats a blank GITHUB_TOKEN as not set and parses boolean flags', () => {
+    const env = loadEnv({ ...valid, GITHUB_TOKEN: '', RUN_WORKER_IN_API: 'true' });
+    expect(env.GITHUB_TOKEN).toBeUndefined();
+    expect(env.RUN_WORKER_IN_API).toBe(true);
+    expect(() => loadEnv({ ...valid, RUN_WORKER_IN_API: 'yes' })).toThrow(/RUN_WORKER_IN_API/);
+  });
+
   it('parses a comma-separated origin list', () => {
     const env = loadEnv({ ...valid, CLIENT_ORIGINS: 'https://a.dev, https://b.dev' });
     expect(env.CLIENT_ORIGINS).toEqual(['https://a.dev', 'https://b.dev']);

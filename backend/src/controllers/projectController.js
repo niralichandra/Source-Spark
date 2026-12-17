@@ -24,7 +24,7 @@ const listQuerySchema = z.object({
   techStack: listParam,
   activityLevel: z.preprocess(emptyToUndefined, z.enum(ACTIVITY_LEVELS).optional()),
   competitionLevel: z.preprocess(emptyToUndefined, z.enum(COMPETITION_LEVELS).optional()),
-  sort: z.preprocess(emptyToUndefined, z.enum(['stars', 'updated', 'name']).default('stars')),
+  sort: z.preprocess(emptyToUndefined, z.enum(['stars', 'updated', 'name', 'issues', 'activity']).default('stars')),
   page: z.coerce.number().int().min(1, 'page must be 1 or greater').max(10000).default(1),
   limit: z.coerce
     .number()
@@ -40,6 +40,8 @@ const SORTS = {
   stars: { stars: -1, lastUpdated: -1 },
   updated: { lastUpdated: -1 },
   name: { name: 1 },
+  issues: { newcomerIssueCount: -1, stars: -1 },
+  activity: { 'metrics.activityScore': -1, stars: -1 },
 };
 
 const buildFilter = ({ search, language, techStack, activityLevel, competitionLevel }) => {

@@ -1,0 +1,51 @@
+# Runs the full stack locally: MongoDB, API, sync worker and web app.
+#   cp .env.example .env    # set JWT_SECRET and GITHUB_TOKEN
+#   docker compose up --build
+# Then open http://localhost:8080
+
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    image: source-spark-backend
+    environment: &backend-env
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/source-spark
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
+      CLIENT_ORIGINS: http://localhost:8080
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    image: source-spark-backend # same image as the API, different command
+    command: ["node", "src/worker.js"]
+    environment:
+      <<: *backend-env
+      GITHUB_TOKEN: ${GITHUB_TOKEN:?Set GITHUB_TOKEN in .env (see .env.example)}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

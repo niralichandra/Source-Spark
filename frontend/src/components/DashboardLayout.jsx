@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMenu, FiSearch, FiX } from 'react-icons/fi';
+import { FiBookOpen, FiGrid, FiLayout, FiLogOut, FiMenu, FiSearch, FiTarget, FiX } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { to: '/dashboard/home', label: 'Home', title: 'Dashboard', icon: FiLayout },
+  { to: '/dashboard/issues', label: 'Find Issues', title: 'Find Issues', icon: FiTarget },
   { to: '/dashboard/projects', label: 'OSS Projects', title: 'OSS Projects', icon: FiSearch },
   { to: '/dashboard/sheet', label: 'OSS Sheet', title: 'Contributor Roadmap', icon: FiGrid },
   { to: '/dashboard/oss-programs', label: 'OSS Programs', title: 'OSS Programs', icon: FiBookOpen },
