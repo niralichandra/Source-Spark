@@ -2,7 +2,7 @@
 
 **Find your way into open source.** Source Spark helps developers discover open-source projects that match their stack and skill level, compare how active and competitive they are, and follow a guided roadmap from zero to a first merged pull request.
 
-> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: an in-house difficulty model and public developer profiles.
+> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: an in-house difficulty model and a public launch.
 
 ## Features
 
@@ -12,6 +12,7 @@
 - **AI issue analysis:** every beginner issue gets an AI-estimated difficulty (1–5), effort, required skills and a one-line summary (Claude Haiku, batched, with a daily spending cap). Mass-produced "issue farms" are detected and hidden
 - **Personalized issue search:** Find Issues starts from your profile's languages and a difficulty range that matches your experience
 - **Issue and project pages:** what an issue needs, why it is (or isn't) available, and how newcomer-friendly its project is (reply times, newcomer merge rate, activity, contributing guide)
+- **Public profiles (opt-in):** share `/u/<github-login>` with your languages, contributions, roadmap progress and a real GitHub contribution heatmap. Your email is never shown
 - **Saved items:** bookmark issues and projects for later
 - **Live GitHub data:** hundreds of active repositories that label beginner issues, discovered across 14 languages and refreshed automatically
 - **Find Issues:** beginner-friendly issues that are *actually available*: nobody assigned, nobody asking to take them, no open pull request already fixing them, and not stale
@@ -181,6 +182,8 @@ Base URL: `http://localhost:5000/api`
 | GET | `/roadmaps/current` | The active roadmap with live issue status and progress |
 | PATCH | `/roadmaps/current/steps/:key` | Set a step's status: `todo`, `done` or `skipped` |
 | POST | `/roadmaps/current/steps/:key/replace` | Swap a taken issue for another matching one |
+| PATCH | `/me/settings` | Turn the public profile on or off: `{ publicProfile }` (needs a connected GitHub account) |
+| GET | `/u/:login` | Public profile of an opted-in user (no sign-in needed) |
 | PUT | `/me/roadmap` | Save completed roadmap modules `{ completed: [ids] }` |
 | GET | `/admin/status` | Background jobs, AI spend, data and user counts (admins only, see `ADMIN_EMAILS` / `ADMIN_GITHUB_LOGINS`) |
 | POST | `/me/interactions` | Record `{ itemType, itemId, action: "open" \| "dismiss" \| "start" }` |
@@ -212,7 +215,7 @@ Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically 
 | 4 · Personalized recommendations | ✅ Done |
 | 5 · Personalized learning roadmaps | ✅ Done |
 | 6 · Own ML difficulty model | Planned |
-| 7 · Public profiles + launch | Planned |
+| 7 · Public profiles + launch | 🟡 Profiles and contributor docs done; deployment pending |
 
 Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

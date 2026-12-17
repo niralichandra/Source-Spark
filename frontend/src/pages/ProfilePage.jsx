@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FiGithub, FiRefreshCw, FiStar } from 'react-icons/fi';
 import api, { getErrorMessage, githubSignInUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
 import ProfileForm from '../components/ProfileForm';
+import ContributionHeatmap from '../components/ContributionHeatmap';
 import { useProviders } from '../hooks/queries';
 import { compactNumber, timeAgo } from '../lib/format';
 
@@ -38,6 +39,16 @@ function ProfilePage() {
       setMessage({ type: 'error', text: getErrorMessage(err, 'Could not save your profile') });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const togglePublic = async (publicProfile) => {
+    setMessage(null);
+    try {
+      const { data } = await api.patch('/me/settings', { publicProfile });
+      setUser(data.user);
+    } catch (err) {
+      setMessage({ type: 'error', text: getErrorMessage(err, 'Could not update the setting') });
     }
   };
 
@@ -99,6 +110,7 @@ function ProfilePage() {
               <span><strong>{compactNumber(detected.ownStars)}</strong> stars on your projects</span>
             </div>
           </div>
+          {detected.calendar ? <ContributionHeatmap calendar={detected.calendar} /> : null}
           {detected.languages?.length ? (
             <div className="language-bars">
               {detected.languages.slice(0, 6).map((language) => (
@@ -121,6 +133,25 @@ function ProfilePage() {
                 ))}
               </div>
             </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {user.githubLogin ? (
+        <section className="glass-card profile-edit public-toggle">
+          <label className="toggle-row">
+            <input type="checkbox" checked={user.publicProfile} onChange={(event) => togglePublic(event.target.checked)} />
+            <span>
+              Public profile
+              <small>
+                Share your languages, contributions, heatmap and roadmap progress at a public link. Your email is never shown.
+              </small>
+            </span>
+          </label>
+          {user.publicProfile ? (
+            <p className="muted">
+              Your profile: <Link to={`/u/${user.githubLogin}`}>{`${window.location.origin}/u/${user.githubLogin}`}</Link>
+            </p>
           ) : null}
         </section>
       ) : null}

@@ -28,6 +28,7 @@ const detectedSchema = new mongoose.Schema(
     publicRepos: Number,
     ownStars: Number,
     githubCreatedAt: Date,
+    calendar: { start: String, counts: [Number], total: Number }, // public contribution calendar
     refreshedAt: Date,
   },
   { _id: false }
@@ -60,6 +61,8 @@ const userSchema = new mongoose.Schema(
     onboardedAt: Date,
     // Completed contributor-roadmap modules (ids from the frontend's roadmap list).
     roadmapProgress: { type: [String], default: [] },
+    // Opt-in public profile at /u/<githubLogin> (requires a connected GitHub account).
+    publicProfile: { type: Boolean, default: false },
     lastLoginAt: Date,
   },
   {
