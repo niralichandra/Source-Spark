@@ -15,6 +15,15 @@ export const useProjectMeta = () =>
     staleTime: 5 * 60 * 1000,
   });
 
+export const useFreshIssues = (limit = 5) =>
+  useQuery({
+    queryKey: ['issues', 'fresh', limit],
+    queryFn: ({ signal }) =>
+      api
+        .get('/issues', { params: { limit, sort: 'newest', maxPerRepo: 1 }, signal })
+        .then((res) => res.data.issues),
+  });
+
 export const useTopProjects = (limit = 6) =>
   useQuery({
     queryKey: ['projects', 'top', limit],

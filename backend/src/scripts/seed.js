@@ -1,6 +1,6 @@
 /**
  * Loads sample data for local development:
- *   - replaces all projects with the sample dataset
+ *   - loads the sample projects, unless live GitHub data has already been synced
  *   - creates (or resets) the demo account used by the "Use demo account" button
  *
  * Refuses to run against a production environment unless --force is passed.
@@ -33,9 +33,15 @@ const run = async () => {
 
   await mongoose.connect(MONGO_URI);
 
-  await Project.deleteMany({});
-  await Project.insertMany(projects);
-  console.log(`Seeded ${projects.length} projects`);
+  // Synced GitHub data (projects with a githubId) is never touched by the seed.
+  const synced = await Project.countDocuments({ githubId: { $exists: true } });
+  if (synced > 0) {
+    console.log(`Skipping sample projects: ${synced} projects are already synced from GitHub`);
+  } else {
+    await Project.deleteMany({ githubId: { $exists: false } });
+    await Project.insertMany(projects.map((project) => ({ ...project, source: 'sample' })));
+    console.log(`Seeded ${projects.length} sample projects (run "npm run sync" to load live GitHub data)`);
+  }
 
   const password = await bcrypt.hash(DEMO_USER.password, 12);
   await User.findOneAndUpdate(

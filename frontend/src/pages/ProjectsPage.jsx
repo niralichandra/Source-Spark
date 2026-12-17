@@ -11,6 +11,8 @@ const COLLAPSED_OPTION_COUNT = 10;
 
 const SORT_OPTIONS = [
   { value: 'stars', label: 'Most stars' },
+  { value: 'issues', label: 'Most beginner issues' },
+  { value: 'activity', label: 'Most active' },
   { value: 'updated', label: 'Recently updated' },
   { value: 'name', label: 'Name (A–Z)' },
 ];

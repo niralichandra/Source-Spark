@@ -23,9 +23,9 @@ const features = [
 ];
 
 const steps = [
-  { step: '01', title: 'Set Your Filters', text: 'Choose your stack, language, and how much competition you want.' },
-  { step: '02', title: 'Compare Projects', text: 'See activity, competition, stars, and forks side by side.' },
-  { step: '03', title: 'Start Contributing', text: 'Open the repo, follow the contributor roadmap, and ship your first PR.' },
+  { step: '01', title: 'Set Your Filters', text: 'Choose your language, the kind of issue you want, and how much competition you can handle.' },
+  { step: '02', title: 'Pick an Available Issue', text: 'Only issues nobody is already working on, from projects that are actually active.' },
+  { step: '03', title: 'Start Contributing', text: 'Open the issue, follow the contributor roadmap, and ship your first PR.' },
 ];
 
 const faqs = [
@@ -41,7 +41,12 @@ const faqs = [
   {
     question: 'Where does the project data come from?',
     answer:
-      'Currently from a curated dataset of well-known open-source projects. Live syncing with GitHub (real stars, activity, and open issues) is the next milestone.',
+      'Straight from GitHub. Repositories and their beginner-friendly issues are synced automatically several times a day, and activity and competition levels are calculated from real commit, pull request, and issue data.',
+  },
+  {
+    question: 'What does "available" mean for an issue?',
+    answer:
+      'An issue counts as available when nobody is assigned, no one has recently asked to work on it, no open pull request is already fixing it, and it has had activity in the last six months.',
   },
   {
     question: 'Is the app mobile friendly?',
@@ -66,12 +71,12 @@ function HeroMetrics() {
         <span>Projects indexed</span>
       </div>
       <div>
-        <strong><AnimatedCounter end={data.languages} /></strong>
-        <span>Languages</span>
+        <strong><AnimatedCounter end={data.openIssues} /></strong>
+        <span>Available beginner issues</span>
       </div>
       <div>
-        <strong><AnimatedCounter end={data.techStacks} /></strong>
-        <span>Tech stacks</span>
+        <strong><AnimatedCounter end={data.languages} /></strong>
+        <span>Languages</span>
       </div>
     </div>
   );

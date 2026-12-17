@@ -1629,3 +1629,229 @@ body {
   white-space: nowrap;
   padding: 0.55rem 0.85rem;
 }
+
+/* ---- Phase 1: issues ---- */
+
+.issue-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.issue-list.is-stale {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.issue-card {
+  border-radius: 20px;
+  padding: 1rem 1.1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.issue-card__repo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.issue-card__repo a {
+  color: #c4b5fd;
+  font-weight: 600;
+}
+
+.issue-card__repo span,
+.issue-card__footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.issue-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.issue-card__title a:hover {
+  color: #ddd6fe;
+}
+
+.issue-card__number {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.gh-label {
+  --label-color: #8b5cf6;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: #e2e8f0;
+  border: 1px solid color-mix(in srgb, var(--label-color) 60%, transparent);
+  background: color-mix(in srgb, var(--label-color) 18%, transparent);
+}
+
+.issue-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.issue-card__open {
+  margin-left: auto;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.status-chip {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.status-chip--open {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.status-chip--claimed {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.status-chip--progress {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.status-chip--stale {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.08);
+  cursor: pointer;
+}
+
+.toggle-row input {
+  margin-top: 0.3rem;
+  accent-color: #22c55e;
+}
+
+.toggle-row small {
+  display: block;
+  margin-top: 0.2rem;
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+.checkbox-grid--single {
+  grid-template-columns: 1fr;
+}
+
+.pill-count {
+  margin-left: auto;
+  color: #94a3b8;
+}
+
+.active-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  background: rgba(124, 58, 237, 0.12);
+  color: #cbd5e1;
+}
+
+.active-filter .icon-btn {
+  margin-left: auto;
+  padding: 0.4rem;
+}
+
+.section-heading--row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.project-card__fullname {
+  margin: 0.15rem 0 0 !important;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.project-card__issues {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-self: start;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.project-card__issues:hover {
+  background: rgba(34, 197, 94, 0.18);
+}
+
+@media (max-width: 640px) {
+  .issue-card__open {
+    margin-left: 0;
+  }
+}
+
+/* Keep cards compact when a repository has a very long description. */
+.project-card__header p:not(.project-card__fullname) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  /* The collapsed mobile sidebar only shows the brand row: drop the desktop row template and gaps. */
+  .sidebar:not(.sidebar--open) {
+    grid-template-rows: auto;
+  }
+}
+
+.results-note {
+  margin: -0.4rem 0 1rem;
+  font-size: 0.88rem;
+}

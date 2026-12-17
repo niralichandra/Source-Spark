@@ -7,6 +7,7 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth');
 const projectRoutes = require('./routes/projects');
 const statsRoutes = require('./routes/stats');
+const issueRoutes = require('./routes/issues');
 
 const createApp = () => {
   const app = express();
@@ -27,6 +28,7 @@ const createApp = () => {
   app.use('/api', apiLimiter);
   app.use('/api/auth', authRoutes);
   app.use('/api/projects', projectRoutes);
+  app.use('/api/issues', issueRoutes);
   app.use('/api/stats', statsRoutes);
 
   app.use(notFoundHandler);

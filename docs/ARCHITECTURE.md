@@ -1,6 +1,6 @@
 # Source Spark — Architecture & Upgrade Plan
 
-> Status: **Phase 0 complete**, Phase 1 next · Last updated: 2026-12-17
+> Status: **Phases 0–1 complete**, Phase 2 next · Last updated: 2026-12-18
 
 Source Spark helps developers find open-source work they can actually do. The upgrade turns it from a static directory into a system that **knows the developer** (GitHub profile), **knows the work** (live repos + issues, analyzed by AI/ML), and **matches the two** (recommendations + personalized roadmaps).
 
@@ -196,8 +196,10 @@ flowchart LR
   E --> F[Embed name + description +<br/>topics + README excerpt]
 ```
 
-- Use **GraphQL** to fetch many fields in one call, plus **ETags / conditional requests** (`304` responses don't count against the rate limit).
-- `@octokit/plugin-throttling` handles the rate limit (5,000 requests/hour per token) and backs off automatically.
+- Use **GraphQL** to fetch many fields per repository in one call.
+- A small fetch-based client (`services/github/client.js`) handles the rate limits (5,000 requests or points/hour per token, 30 searches/minute), `Retry-After`, and retries for server errors.
+- **Lesson learned from the first live run:** GitHub spends about 1 s of server time *per repository* in a query and cancels queries after about 10 s. Large batches (10 repos) timed out and the retries crawled. Now: **batches of 3, 3 in parallel, and a failing batch is split in half recursively**, so a slow repo is isolated instead of failing its neighbours (`jobs/batching.js`).
+- Jobs hold a **15-minute lock renewed every 5 minutes** while running, so a crashed worker blocks syncing for minutes, not hours.
 - Metrics are computed from data, replacing today's hand-written `activityLevel` / `competitionLevel`. Keep those labels as threshold buckets so the existing UI filters still work.
 
 ### 5.2 Issue sync & availability (worker, every 3–6 h for tracked repos)

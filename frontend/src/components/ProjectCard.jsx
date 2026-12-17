@@ -1,13 +1,19 @@
-import { FiExternalLink, FiGitBranch, FiStar } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
+import { FiClock, FiExternalLink, FiGitBranch, FiStar, FiTarget } from 'react-icons/fi';
+import { compactNumber, timeAgo } from '../lib/format';
 
 function ProjectCard({ project }) {
   const languages = project.language ?? [];
+  const isLive = Boolean(project.githubId);
 
   return (
     <article className="project-card">
       <div className="project-card__header">
         <div>
           <h3>{project.name}</h3>
+          {project.fullName && project.fullName.split('/')[1] !== project.name ? (
+            <p className="project-card__fullname">{project.fullName}</p>
+          ) : null}
           <p>{project.description}</p>
         </div>
         <a href={project.repoUrl} target="_blank" rel="noreferrer" className="link-chip">
@@ -27,14 +33,26 @@ function ProjectCard({ project }) {
       ) : null}
 
       <div className="project-meta">
-        <span title="Stars"><FiStar /> {(project.stars ?? 0).toLocaleString()}</span>
-        <span title="Forks"><FiGitBranch /> {(project.forks ?? 0).toLocaleString()}</span>
+        <span title={`${(project.stars ?? 0).toLocaleString()} stars`}><FiStar /> {compactNumber(project.stars)}</span>
+        <span title={`${(project.forks ?? 0).toLocaleString()} forks`}><FiGitBranch /> {compactNumber(project.forks)}</span>
+        {isLive ? (
+          <span title="Last push to the repository"><FiClock /> {timeAgo(project.lastUpdated)}</span>
+        ) : null}
       </div>
 
       <div className="badge-row">
         <span className="badge">Activity: {project.activityLevel}</span>
         <span className="badge badge--violet">Competition: {project.competitionLevel}</span>
       </div>
+
+      {isLive && project.newcomerIssueCount > 0 ? (
+        <Link
+          to={`/dashboard/issues?repo=${encodeURIComponent(project.fullName)}`}
+          className="project-card__issues"
+        >
+          <FiTarget /> {project.newcomerIssueCount} beginner-friendly issue{project.newcomerIssueCount === 1 ? '' : 's'}
+        </Link>
+      ) : null}
     </article>
   );
 }

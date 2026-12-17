@@ -10,8 +10,19 @@ const start = async () => {
     console.log(`API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
   });
 
+  // Single-process mode for hosts without background workers (e.g. free tiers).
+  let stopScheduler = () => {};
+  if (env.RUN_WORKER_IN_API) {
+    if (env.GITHUB_TOKEN) {
+      stopScheduler = require('./jobs').startScheduler(env);
+    } else {
+      console.warn('RUN_WORKER_IN_API is true but GITHUB_TOKEN is not set; GitHub sync is disabled');
+    }
+  }
+
   const shutdown = (signal) => {
     console.log(`${signal} received, shutting down`);
+    stopScheduler();
     server.close(() => {
       mongoose.disconnect().finally(() => process.exit(0));
     });

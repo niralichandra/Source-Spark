@@ -1,17 +1,27 @@
 const Project = require('../models/Project');
+const Issue = require('../models/Issue');
+const { lastSuccess } = require('../jobs/runJob');
 
-// Public, real numbers for the landing page and dashboard (replaces hardcoded marketing figures).
+// Public, real numbers for the landing page and dashboard, plus data freshness.
 const getStats = async (req, res) => {
-  const [projects, languages, techStacks] = await Promise.all([
+  const [projects, languages, techStacks, openIssues, repoSync, issueSync] = await Promise.all([
     Project.countDocuments(),
     Project.distinct('language'),
     Project.distinct('techStack'),
+    Issue.countDocuments({ state: 'open', availability: 'open' }),
+    lastSuccess('sync-repos'),
+    lastSuccess('sync-issues'),
   ]);
 
   res.json({
     projects,
     languages: languages.length,
     techStacks: techStacks.length,
+    openIssues,
+    lastSync: {
+      repos: repoSync?.finishedAt ?? null,
+      issues: issueSync?.finishedAt ?? null,
+    },
   });
 };
 

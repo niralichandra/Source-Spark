@@ -6,8 +6,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     // Forward API calls to the backend during development, so no CORS setup is needed locally.
+    // Set VITE_PROXY_TARGET if your API runs somewhere other than http://localhost:5000.
     proxy: {
-      '/api': 'http://localhost:5000',
+      '/api': process.env.VITE_PROXY_TARGET || 'http://localhost:5000',
     },
   },
 })
