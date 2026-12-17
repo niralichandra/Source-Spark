@@ -8,7 +8,7 @@ const LlmUsage = require('../models/LlmUsage');
 const { env } = require('../config/env');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const JOB_NAMES = ['sync-repos', 'sync-issues', 'analyze-issues'];
+const JOB_NAMES = ['sync-repos', 'sync-issues', 'analyze-issues', 'check-roadmaps'];
 
 /** One overview of the system's health: background jobs, AI spend, and data volumes. */
 const getStatus = async (req, res) => {

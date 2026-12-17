@@ -9,6 +9,7 @@ const JOB_LABELS = {
   'sync-repos': 'GitHub repository sync',
   'sync-issues': 'GitHub issue sync',
   'analyze-issues': 'AI issue analysis',
+  'check-roadmaps': 'Roadmap progress check',
 };
 
 const usd = (value) => `$${(value ?? 0).toFixed(4)}`;

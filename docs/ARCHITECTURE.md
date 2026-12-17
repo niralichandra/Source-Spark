@@ -1,6 +1,6 @@
 # Source Spark — Architecture & Upgrade Plan
 
-> Status: **Phases 0–4 complete**, Phase 5 next · Last updated: 2026-12-18
+> Status: **Phases 0–5 complete**, Phase 6 next · Last updated: 2026-12-18
 
 Source Spark helps developers find open-source work they can actually do. The upgrade turns it from a static directory into a system that **knows the developer** (GitHub profile), **knows the work** (live repos + issues, analyzed by AI/ML), and **matches the two** (recommendations + personalized roadmaps).
 
@@ -276,6 +276,8 @@ score = 0.35 · semantic similarity (user ↔ issue)
 4. Progress is **checked automatically**: the worker looks for the user's PRs on roadmap issues and marks steps done when a PR merges. If a step's issue gets taken, the roadmap suggests a replacement.
 
 This replaces the static 32-module OSS Sheet. Its modules become the curated "learn" resources.
+
+> **As built:** roadmaps are goal templates (`backend/src/services/roadmap/goals.js`) whose issue slots are filled deterministically from the recommender's scored candidates, relaxing criteria in a fixed order (variety first, then language/difficulty, then unanalyzed issues) and warning when a stage stays short. Learning steps are the Learning Guide modules, sharing `user.roadmapProgress`. An optional AI pass (the configured analysis model, Haiku by default) writes the intro and per-step reasons and may only reference existing step keys; without a key, template text is used. The `check-roadmaps` job ticks issue steps closed by a merged PR from the user's own GitHub account; taken issues can be replaced by another issue matching the same slot.
 
 ### 5.7 Own difficulty model — "ML difficulty predictor" (Phase 6)
 
