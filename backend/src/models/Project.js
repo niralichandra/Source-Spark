@@ -36,6 +36,9 @@ const projectSchema = new mongoose.Schema({
   hasContributingGuide: { type: Boolean, default: false },
   hasCodeOfConduct: { type: Boolean, default: false },
   metrics: metricsSchema,
+  // Share of analyzed open issues the AI judged templated / mass-produced (Phase 3).
+  templatedShare: Number,
+  issueFarm: { type: Boolean, default: false },
   activityLevel: { type: String, enum: ACTIVITY_LEVELS, default: 'Moderate' },
   competitionLevel: { type: String, enum: COMPETITION_LEVELS, default: 'Moderate' },
   lastUpdated: { type: Date, default: Date.now }, // last push to the repository

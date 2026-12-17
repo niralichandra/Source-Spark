@@ -118,6 +118,7 @@ describe('GET /api/stats', () => {
       languages: 4,
       techStacks: 2,
       openIssues: 0,
+      analyzedIssues: 0,
       lastSync: { repos: null, issues: null },
     });
   });

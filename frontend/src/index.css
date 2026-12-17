@@ -2239,3 +2239,91 @@ a.sidebar-user:hover {
     justify-items: start;
   }
 }
+
+/* ---- Phase 3: AI analysis ---- */
+
+.issue-card__analysis {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.issue-card__summary {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.difficulty-badge {
+  --difficulty-color: #22c55e;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  border: 1px solid color-mix(in srgb, var(--difficulty-color) 55%, transparent);
+  background: color-mix(in srgb, var(--difficulty-color) 16%, transparent);
+}
+
+.difficulty-badge--2 { --difficulty-color: #84cc16; }
+.difficulty-badge--3 { --difficulty-color: #eab308; }
+.difficulty-badge--4 { --difficulty-color: #f97316; }
+.difficulty-badge--5 { --difficulty-color: #ef4444; }
+
+.difficulty-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.difficulty-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.difficulty-dots i.on {
+  background: var(--difficulty-color);
+}
+
+.effort-chip,
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.skill-chip {
+  color: #c4b5fd;
+  border-color: rgba(139, 92, 246, 0.35);
+  background: rgba(124, 58, 237, 0.1);
+}
+
+.ai-tag {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #c4b5fd;
+  background: rgba(124, 58, 237, 0.2);
+  vertical-align: middle;
+}
+
+.check-pill--plain {
+  border: 0;
+  background: none;
+  padding: 0.3rem 0;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}

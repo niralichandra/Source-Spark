@@ -14,11 +14,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\""
+    "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"",
+    "analyze": "node src/worker.js --once analyze-issues --wait",
+    "eval:analysis": "node src/scripts/evalAnalysis.js"
   },
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

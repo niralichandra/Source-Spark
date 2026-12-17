@@ -1,0 +1,2075 @@
+[
+  {
+    "id": "2405534914",
+    "url": "https://github.com/mobile-dev-inc/Maestro/issues/1798",
+    "issue": {
+      "title": "Maestro dumps its state files into `$HOME`",
+      "bodyExcerpt": "Some users don't like when programs write tmp/state/config files to their `$HOME` (me included). ### Current behavior Upon installation, Maestro creates the `~/.maestro` directory and stores some data there. ### Expected behavior There exist a spec called [XDG Base Directory Specification](https://wiki.archlinux.org/title/XDG_Base_Directory). Maestro should follow it. ### Implementation idea ``` $ ls -1F ~/.maestro bin/ deps/ lib/ sessions tests/ tmp/ uuid ``` I suggest the following: - `bin/` should be in the path made for that, e.g. `/usr/local/bin` (or wherever your OS package manager installs programs) - `deps/` contains only the `applesimutil` binary, which we may not need soon, see #1797 - `lib/` contains JARs. Not sure where they exactly they should go (let's look at how other JVM apps do this) - `sessions` -> `XDG_STATE_HOME` - `tests/` -> `XDG_STATE_HOME` - `tmp/` -> `XDG_CACHE_HOME` (not sure what goes in there, it's always empty on my machine) - `uuid` -> `XDG_STATE_HOME` To",
+      "labels": [
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "maestro cli"
+        },
+        {
+          "name": "P3"
+        }
+      ],
+      "commentCount": 1,
+      "repo": {
+        "fullName": "mobile-dev-inc/Maestro",
+        "language": [
+          "Kotlin"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "6862080262",
+    "url": "https://github.com/nexu-io/open-design/issues/9828",
+    "issue": {
+      "title": "[Bug]: OpenCode connection test passes --pure, disabling external plugins that register models (e.g. Magpie)",
+      "bodyExcerpt": "### Before you submit - [x] I searched existing issues and confirmed this is not a duplicate. - [x] I replaced the example text with the real behavior, reproduction steps, expected result, and version from the app's About menu or `od --version`. ### What happened? On OpenCode 1.18.14, clicking **Test** for OpenCode in Open Design Settings fails with: `无法启动 OpenCode: Unexpected server error. Check server logs for details.` (daemon log: `[test:agent] OpenCode → stream_error: Unexpected server error. Check server logs for details.`), even though: 1. Open Design successfully lists the model (`magpie/group/cheap-first`) in the Settings dropdown (\"来自 CLI 的实时列表\" / live CLI model list). 2. Running the exact same OpenCode command normally (or running an actual task in Open Design) succeeds. **Root cause:** - Open Design's model discovery (`opencode models --verbose`) and actual chat execution (`opencodeAgentDef.buildArgs`) do **not** pass `--pure`. - However, `testAgentConnectionInternal` uncon",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 10,
+      "repo": {
+        "fullName": "nexu-io/open-design",
+        "language": [
+          "TypeScript",
+          "HTML"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "103588310",
+    "url": "https://github.com/syncthing/syncthing/issues/2208",
+    "issue": {
+      "title": "Option to specify where the temp files are saved for unfinished transfers",
+      "bodyExcerpt": "Hi. I've been experiencing good reliability syncing Maildirs with Syncthing for a few weeks already - however, from time to time an occasional empty mail may now show up in my IMAP folders/e-mail client. I suspect that this is due to the partial transfers and/or temp files being read by dovecot (perhaps locking them somehow could help with this?). I was able to ignore dovecot's index files in Syncthing using .stignore, but I can't seem to find any way to ignore Syncthing's temp files (~syncthing~ .tmp, etc, which I suspect to be the cause for this unwanted behaviour) in Dovecot's configuration I'm sure there could be many other situations where the temp files appearing in 'sensitive' sync folders (folders being continuously watched by other software) could cause unwanted behavior in other similar sync schemes. If Syncthing had its own configuration option to specify a custom directory for storing temp files & partial transfers on a Folder-by-Folder basis (even if this is only configura",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 49,
+      "repo": {
+        "fullName": "syncthing/syncthing",
+        "language": [
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "862820470",
+    "url": "https://github.com/golang/go/issues/45649",
+    "issue": {
+      "title": "cmd/go: diagnose packages listed in lexically-impossible modules in vendor/modules.txt",
+      "bodyExcerpt": "### What version of Go are you using (`go version`)? $ go version go version go1.16.3 linux/amd6 ### Does this issue reproduce with the latest release? Yes ### What did you do? Moved from https://groups.google.com/u/1/g/golang-nuts/c/04MtZ96TPWo I checked out the kubernetes project at tag v1.20.4. Then run \"go list -deps -json ./... > json.txt\" in the project root. In the produced json.txt file, I noticed that the module path for two packages look not right. The path of a package should be prefixed with its module path. But the two aren't. Bug? The first: ``` { \"Dir\": \"/home/myname/opensource/it-infrastructure/kubernetes/vendor/github.com/Azure/go-autorest/autorest/azure\", \"ImportPath\": \"github.com/Azure/go-autorest/autorest/azure\", \"Name\": \"azure\", \"Doc\": \"Package azure provides Azure-specific implementations used with AutoRest.\", \"Module\": { \"Path\": \"github.com/Azure/go-autorest/autorest/adal\", \"Replace\": { \"Path\": \"github.com/Azure/go-autorest/autorest/adal\", \"Version\": \"v0.9.5\" } }",
+      "labels": [
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "NeedsFix"
+        },
+        {
+          "name": "GoCommand"
+        }
+      ],
+      "commentCount": 7,
+      "repo": {
+        "fullName": "golang/go",
+        "language": [
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2347539913",
+    "url": "https://github.com/qmk/qmk_firmware/issues/23900",
+    "issue": {
+      "title": "[Bug] annepro2/c18 glitchy rgb matrix effects",
+      "bodyExcerpt": "### Describe the Bug For certain rgb matrix effects, when all (or most) LED's are blank, random keys will flash a random colour. This seems to (subjectively) be focused on keys in the bottom right quadrant (last 2-3 rows, and coloums to the right of space) but I've seen this behaviour across the entire keyboard. This behaviour seems similar to #23619 though with different triggers, as I see the flashing when no effect occurs, rather than when an effect reaches a particular part of the matrix. The affected rbg matrix effects include: - breathing (in between \"breaths\") - band_val (but not band_pinwheel_val or band_spiral_val) - typing_heatmap, but only if I haven't typed in a while, i.e when the \"heatmap\" dies down. I need to type a few words to get enough \"activity\" to stop the bug. Typing that sentence for instance was enough. - digital rain, for the first ~5 seconds - solid_reactive_[simple, wide, multiwide, cross, multicross, nexus, multinexus, splash, multispash, solid_splash, solid",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 4,
+      "repo": {
+        "fullName": "qmk/qmk_firmware",
+        "language": [
+          "C"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "3125958107",
+    "url": "https://github.com/ipfs/kubo/issues/10830",
+    "issue": {
+      "title": "NoAnnounce should work for /dns addresses added by AutoTLS",
+      "bodyExcerpt": "### Checklist - [x] My issue is specific & actionable. - [x] I am not suggesting a protocol enhancement. - [x] I have searched on the [issue tracker](https://github.com/ipfs/kubo/issues?q=is%3Aissue) for my issue. ### Description It seems that AutoTLS will figure out external IPs on ipv4 and ipv6 and add dns announce addresses accordingly. It does not take into account whether the IPs pointed to by these addresses are in the NoAnnounce filter.",
+      "labels": [
+        {
+          "name": "kind/bug"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "P2"
+        },
+        {
+          "name": "exp/intermediate"
+        }
+      ],
+      "commentCount": 1,
+      "repo": {
+        "fullName": "ipfs/kubo",
+        "language": [
+          "Go",
+          "Shell"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "4532112329",
+    "url": "https://github.com/bazelbuild/bazel/issues/29660",
+    "issue": {
+      "title": "Downloader forwards Authorization headers across cross-origin redirects and HTTPS→HTTP downgrades",
+      "bodyExcerpt": "Summary Bazel’s HTTP downloader (used by http_archive, http_file, ctx.download, and related repository rules) forwards sensitive HTTP headers—specifically Authorization—across redirects that change origin (host) and even protocol (HTTPS → HTTP). In tested cases on Bazel 9.1.0, this behavior results in: Cross-origin credential forwarding Credential leakage during redirect handling HTTPS → HTTP downgrade with credentials preserved Redirect-based requests to internal/loopback addresses Most modern HTTP clients and browsers strip sensitive headers on cross-origin redirects or protocol downgrades to reduce credential leakage risk. Bazel does not appear to do so in these cases. --- Affected Components HttpDownloader.java HttpConnector.java Used by: http_archive http_file ctx.download ctx.download_and_extract Tested version: Bazel 9.1.0 (via Bazelisk 1.19.0) --- Reproduction 1. Cross-origin Authorization header forwarding MODULE.bazel http_archive( name = \"example\", url = \"http://trusted.loca",
+      "labels": [
+        {
+          "name": "type: bug"
+        },
+        {
+          "name": "P3"
+        },
+        {
+          "name": "team-ExternalDeps"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "bazelbuild/bazel",
+        "language": [
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "4443524014",
+    "url": "https://github.com/FreshRSS/FreshRSS/issues/8829",
+    "issue": {
+      "title": "[Bug] bottom bar detaches from bottom, wanders into middle of screen",
+      "bodyExcerpt": "### Describe the bug The bottom bar with the left/right buttons sometimes detaches from the bottom and wanders into the center. I use freshrss on an iPhone and added it to the Home Screen as described here https://support.apple.com/guide/iphone/iph42ab2f3a7/ios Here is a video since GitHub does not accept the direct upload https://youtube.com/shorts/CQNMw8pBD2g ### To Reproduce 1. Add freshrss to home screen 2. use freshrss 3. click left / right buttons on bottom bar. ### Expected behavior The bar stays where it is. ### FreshRSS version 1.28.1 ### System information Installed through truenas https://apps.truenas.com/catalog/freshrss/ - Browser: mobile safari 26.5 ### Additional context _No response_",
+      "labels": [
+        {
+          "name": "UI :art:"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "Bug (confirmed) 🐞"
+        }
+      ],
+      "commentCount": 9,
+      "repo": {
+        "fullName": "FreshRSS/FreshRSS",
+        "language": [
+          "PHP"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2987207342",
+    "url": "https://github.com/keycloak/keycloak/issues/38854",
+    "issue": {
+      "title": "Support JDBC driver com.amazonaws.secretsmanager.sql... for dynamic credentials via AWS Secrets Manager",
+      "bodyExcerpt": "### Description The AWS Secrets Manager JDBC driver (com.amazonaws.secretsmanager.sql.AWSSecretsManagerPostgreSQLDriver) is a wrapper around standard JDBC drivers that allows credentials to be dynamically retrieved from AWS Secrets Manager at runtime. This driver is widely used in cloud environments to simplify and secure the management of database credentials. When attempting to configure it (e.g. via KC_DB_URL=jdbc-secretsmanager:postgresql://...), the initialization fails because the driver class is not recognized. ### Discussion _No response_ ### Motivation This integration and supports automatic credential rotation ### Details Environment - Keycloak version: 25.0.6 - Deployment: On AWS EKS with Secrets Manager configured - Database: RDS PostgreSQL 16 - AWS JDBC driver: aws-secretsmanager-jdbc: 2.0.2 [secretsmanager jdbc](https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_jdbc.html)",
+      "labels": [
+        {
+          "name": "kind/enhancement"
+        },
+        {
+          "name": "area/dist/quarkus"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "team/cloud-native"
+        },
+        {
+          "name": "status/triage"
+        },
+        {
+          "name": "status/labeled-by-bot"
+        }
+      ],
+      "commentCount": 5,
+      "repo": {
+        "fullName": "keycloak/keycloak",
+        "language": [
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "293045051",
+    "url": "https://github.com/meta/fresco/issues/2038",
+    "issue": {
+      "title": "Tools Attributes do not work with fresco, it becomes hard to use in xml editor",
+      "bodyExcerpt": "e.g. tools:src or any other to mock the view of an image. is there a work around ? ### Additional Information * Fresco version: '1.8.0'",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 2,
+      "repo": {
+        "fullName": "meta/fresco",
+        "language": [
+          "Kotlin",
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2175346815",
+    "url": "https://github.com/apache/dubbo/issues/13859",
+    "issue": {
+      "title": "[Task] Some of the sample guidance conforms to business usage",
+      "bodyExcerpt": "### Pre-check - [X] I am sure that all the content I provide is in English. ### Search before asking - [X] I had searched in the [issues](https://github.com/apache/dubbo/issues?q=is%3Aissue) and found no similar feature requirement. ### Apache Dubbo Component Java Samples (apache/dubbo-samples) ### Descriptions 1. EmbeddedZookeeper: Change to a regular zookeeper download, install startup commands 2. Change samples to normal applications instead of directly loading XML within the Main function. ### Related issues https://github.com/apache/dubbo/discussions/13847 ### Are you willing to submit a pull request to fix on your own? - [ ] Yes I am willing to submit a pull request on my own! ### Code of Conduct - [X] I agree to follow this project's [Code of Conduct](https://www.apache.org/foundation/policies/conduct)",
+      "labels": [
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "type/enhancement"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "component/samples"
+        }
+      ],
+      "commentCount": 12,
+      "repo": {
+        "fullName": "apache/dubbo",
+        "language": [
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "refactor",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2648548270",
+    "url": "https://github.com/oven-sh/bun/issues/15087",
+    "issue": {
+      "title": "Implement case-changing utility methods",
+      "bodyExcerpt": "Example: ```ts import {camelCase} from 'bun'; const camel = camelCase(\"hello world\"); // \"helloWorld\" ``` #### TODO - [ ] `Bun.camelCase(\"two words\")` -> `\"twoWords\"` - [ ] `Bun.capitalCase(\"two words\")` -> `\"Two Words\"` - [ ] `Bun.constantCase(\"two words\")` -> `\"TWO_WORDS\"` - [ ] `Bun.dotCase(\"two words\")` -> `\"two.words\"` - [ ] `Bun.kebabCase(\"two words\")` -> `\"two-words\"` - [ ] `Bun.pascalCase(\"two words\")` -> `\"TwoWords\"` - [ ] `Bun.snakeCase(\"two words\")` -> `\"two_words\"` - [ ] `Bun.trainCase(\"two words\")` -> `\"Two-Words\"` Like [`change-case`](https://github.com/blakeembrey/change-case/tree/main/packages/change-case) #### Why? This is useful for both `bun:sqlite` and `bun:sql`. We want to expose a way to convert column names from the version in the SQL query to what you want to use in your code. This is a really common utility method otherwise. If we need to build this for SQL clients, then we might as well expose it as a utility function in JS. We'll have to implement UTF-8, lati",
+      "labels": [
+        {
+          "name": "tracking"
+        },
+        {
+          "name": "bun.js"
+        },
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 17,
+      "repo": {
+        "fullName": "oven-sh/bun",
+        "language": [
+          "Rust"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "788724931",
+    "url": "https://github.com/cube-js/cube/issues/1810",
+    "issue": {
+      "title": "Pre-aggregation queries are not GTID safe - MySQL",
+      "bodyExcerpt": "**Describe the bug** Queries to create pre-agg tables use ` CREATE TABLE ... SELECT ` syntax. This syntax is not valid when running MySQL with GTID based replication. [see here](https://dev.mysql.com/doc/refman/5.6/en/replication-gtids-restrictions.html) GTID based replication also happens to be used by Google CloudSQL and is not configurable. This means that pre-aggregations cannot by used. Note: This issue theoretically will also appear when using statement based replication. **To Reproduce** [Run a MySQL database using GTIDs for replication](https://dev.mysql.com/doc/refman/5.6/en/replication-gtids-howto.html) Add a cube with a pre-aggregation. Will fail with an error like `\"Error: ER_GTID_UNSAFE_CREATE_SELECT: Statement violates GTID consistency: CREATE TABLE ... SELECT.\"` **Expected behavior** Pre-aggregation queries should be safe for statement based replication as well as replication with GTIDs.",
+      "labels": [
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "driver:mysql"
+        }
+      ],
+      "commentCount": 5,
+      "repo": {
+        "fullName": "cube-js/cube",
+        "language": [
+          "Rust",
+          "TypeScript",
+          "MDX"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "102478867",
+    "url": "https://github.com/ipfs/kubo/issues/1597",
+    "issue": {
+      "title": "progress bars for more commands",
+      "bodyExcerpt": "would be nice if these had progress bars when there is a tty: ``` ipfs refs -r ipfs pin add -r ipfs pin rm -r ipfs repo gc ```",
+      "labels": [
+        {
+          "name": "kind/enhancement"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "ipfs/kubo",
+        "language": [
+          "Go",
+          "Shell"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "3158668981",
+    "url": "https://github.com/pingcap/tidb/issues/61825",
+    "issue": {
+      "title": "set session level `sql_require_primary_key` didn't check privilege",
+      "bodyExcerpt": "## Bug Report Please answer these questions before submitting your issue. Thanks! ### 1. Minimal reproduce step (Required) ``` mysql> CREATE USER 'test'@'%' IDENTIFIED BY ''; Query OK, 0 rows affected (0.027 sec) ``` ``` $ mysql -u test -h 127.0.0.1 -P 4000 ... mysql> set sql_require_primary_key = 0; Query OK, 0 rows affected (0.000 sec) mysql> set global sql_require_primary_key = 0; ERROR 1227 (42000): Access denied; you need (at least one of) the SUPER or SYSTEM_VARIABLES_ADMIN privilege(s) for this operation ``` ### 2. What did you expect to see? (Required) both session and global level should fail. https://dev.mysql.com/doc/refman/8.4/en/server-system-variables.html#sysvar_sql_require_primary_key ### 3. What did you see instead (Required) session level has no error ### 4. What is your TiDB version? (Required) at least v8.5.2",
+      "labels": [
+        {
+          "name": "type/bug"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "sig/sql-infra"
+        },
+        {
+          "name": "severity/moderate"
+        }
+      ],
+      "commentCount": 4,
+      "repo": {
+        "fullName": "pingcap/tidb",
+        "language": [
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "bug",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "4602749006",
+    "url": "https://github.com/symfony/symfony/issues/64494",
+    "issue": {
+      "title": "Missing translations for Finnish (fi)",
+      "bodyExcerpt": "Hello, There are some translation work needed for Finnish (fi) and we are looking for a **native** speaker to help us out. Here is a [short example](https://symfony-translations.nyholm.tech/#pr) of what you need to do. There are 4 rules: 1. You must be a Finnish (fi) native speaker 2. You must look at the existing translations and follow the same \"style\" or \"tone\" 3. You must make your PR to branch 7.4 4. You must use the correct indentation (number of spaces) These are the files that should be updated: - [src/Symfony/Component/Form/Resources/translations/validators.fi.xlf](https://github.com/symfony/symfony/blob/7.4/src/Symfony/Component/Form/Resources/translations/validators.fi.xlf) - [src/Symfony/Component/Validator/Resources/translations/validators.fi.xlf](https://github.com/symfony/symfony/blob/7.4/src/Symfony/Component/Validator/Resources/translations/validators.fi.xlf) Show related strings #### src/Symfony/Component/Form/Resources/translations/validators.fi.xlf | Id | English | ",
+      "labels": [
+        {
+          "name": "Good first issue"
+        },
+        {
+          "name": "Help wanted"
+        },
+        {
+          "name": "Missing translations"
+        }
+      ],
+      "commentCount": 5,
+      "repo": {
+        "fullName": "symfony/symfony",
+        "language": [
+          "PHP"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 1,
+      "type": "docs",
+      "beginnerFriendly": true,
+      "templated": true,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "407922742",
+    "url": "https://github.com/rclone/rclone/issues/2956",
+    "issue": {
+      "title": "adb as storage provider",
+      "bodyExcerpt": "I'd like to suggest adding [adb](https://developer.android.com/studio/command-line/adb) as a storage provider. I'd like to use it to quick-sync files with my smartphone (i've seen it is pretty fast via USB). I've found there are a few FUSE-based alternatives on Linux [like this](https://github.com/spion/adbfs-rootless), but there is no one on Windows. ## How to use GitHub * Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are affected by the same issue. * Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue. * Subscribe to receive notifications on status change and new comments.",
+      "labels": [
+        {
+          "name": "new backend"
+        },
+        {
+          "name": "IMPORTANT"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "OS: Android"
+        }
+      ],
+      "commentCount": 19,
+      "repo": {
+        "fullName": "rclone/rclone",
+        "language": [
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "782725460",
+    "url": "https://github.com/cube-js/cube/issues/1744",
+    "issue": {
+      "title": "Add a Python client library",
+      "bodyExcerpt": "## Description Cube.js would greatly benefit from having a Python client to ease adoption by the data science community. I'm opening this issue because I am interested in championing the effort for the development of such a client, starting end of February, to delivery by max end of March. Python is a different ecosystem from the JS ecosystem, and as such I'd suggest that a redesign of the API be considered to better integrate in the ecosystem/be more pythonic. As for what these changes imply, I do not have a clear opinion yet. Here are a few places to get started: 1. Refactor to support pythonic syntax & constructs. In python, everything is customizable, which makes it a language with great potential for and examples of powerful APIs. Every class in python implement a subset of the [data model hooks](https://docs.python.org/3/reference/datamodel.html), which give the objects of said class specific attributes such as operator logic (addition, multiplication, gte, key access (`object[ke",
+      "labels": [
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 13,
+      "repo": {
+        "fullName": "cube-js/cube",
+        "language": [
+          "Rust",
+          "TypeScript",
+          "MDX"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "3775735610",
+    "url": "https://github.com/bitwarden/server/issues/6792",
+    "issue": {
+      "title": "Unexpected behaviour when mailserver DNS name does not exist",
+      "bodyExcerpt": "### Steps To Reproduce _PS.: The reason this happened is that after a Server migration the mail server hostname changed!_ 1. Edit `??/bwdata/env/global.override.env` 2. Set `globalSettings__mail__smtp__host` to a hostname that does not exist _(anymore)_ 3. Restart the server 4. Go to `/admin/` 5. Enter your mail address 6. Now you get redirected to `/login/` that responds with a HTTP 404 error ### Expected Result A roper error message that the mail server could not be reached. ### Actual Result You get redirected to `/login/` that responds with a HTTP 404 error ### Screenshots or Videos ``` 2025-12-31T14:32:35.0077409+00:00 0HNI22UL95OQL:00000001 [INF] Executing endpoint '\"Bit.Admin.Auth.Controllers.LoginController.Index (Admin)\"' (500cc934) 2025-12-31T14:32:35.0078249+00:00 0HNI22UL95OQL:00000001 [INF] Route matched with \"{action = \\\"Index\\\", controller = \\\"Login\\\"}\". Executing controller action with signature \"System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Inde",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 7,
+      "repo": {
+        "fullName": "bitwarden/server",
+        "language": [
+          "C#"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "bug",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2474209291",
+    "url": "https://github.com/ggml-org/llama.cpp/issues/9095",
+    "issue": {
+      "title": "Refactor: Add more typechecking to GGUFWriter.add_key_value",
+      "bodyExcerpt": "### Background Description As per this discussion https://github.com/ggerganov/llama.cpp/pull/9074#issuecomment-2296799118 write better error messages in case of wrong types. FYI: This ticket is free for others to approach ### Possible Refactor Approaches N/A",
+      "labels": [
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "refactoring"
+        }
+      ],
+      "commentCount": 1,
+      "repo": {
+        "fullName": "ggml-org/llama.cpp",
+        "language": [
+          "C++",
+          "C"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "refactor",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "3560453566",
+    "url": "https://github.com/nextcloud/server/issues/56041",
+    "issue": {
+      "title": "[Bug]: File validity char encoding issue",
+      "bodyExcerpt": "### ⚠️ This issue respects the following points: ⚠️ - [x] This is a **bug**, not a question or a configuration/webserver/proxy issue. - [x] This issue is **not** already reported on [Github](https://github.com/nextcloud/server/issues?q=is%3Aopen+is%3Aissue+label%3Abug) OR [Nextcloud Community Forum](https://help.nextcloud.com/) _(I've searched it)_. - [x] Nextcloud Server **is** up to date. See [Maintenance and Release Schedule](https://github.com/nextcloud/server/wiki/Maintenance-and-Release-Schedule) for supported versions. - [x] I agree to follow Nextcloud's [Code of Conduct](https://nextcloud.com/contribute/code-of-conduct/). ### Bug description ### Steps to reproduce 1. Try creating a file with forbidden char `>` 2. See screenshot above https://github.com/nextcloud/server/blob/master/apps/files/src/utils/filenameValidity.ts",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "1. to develop"
+        },
+        {
+          "name": "feature: files"
+        },
+        {
+          "name": "hotspot: filenames"
+        },
+        {
+          "name": "33-feedback"
+        }
+      ],
+      "commentCount": 1,
+      "repo": {
+        "fullName": "nextcloud/server",
+        "language": [
+          "PHP",
+          "JavaScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "5353750413",
+    "url": "https://github.com/career-ops-hq/career-ops/issues/3847",
+    "issue": {
+      "title": "i18n: add a Swedish (sv) market mode",
+      "bodyExcerpt": "**Needs:** a native or fluent Swedish speaker who has job-hunted in Sweden · **Size:** ~650 lines across 5 files · **Not a first issue:** the work is judgement about vocabulary, not code. ## What career-ops ships market modes under `modes/{lang}/`, so the agent evaluates a posting and writes a CV using the vocabulary and conventions of that market rather than a translation of the English one. There is no Swedish market today. ## Shape Mirror the smallest existing market, `modes/da/` (Danish), which is 5 files: ``` modes/da/_shared.md 215 lines scoring rules and vocabulary modes/da/oferta.md 166 lines the A–H evaluation report modes/da/apply.md 114 lines application drafting modes/da/README.md 103 lines what this market assumes modes/da/pipeline.md 64 lines tracker conventions ``` There is no central registry to update: a user selects it with `language.modes_dir: modes/sv` in `config/profile.yml`. (#3798 is moving that toward a declared-markets list, so coordinate if it lands first.) ##",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 2,
+      "repo": {
+        "fullName": "career-ops-hq/career-ops",
+        "language": [
+          "JavaScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "515422068",
+    "url": "https://github.com/meta/fresco/issues/2429",
+    "issue": {
+      "title": " bitmap's byte[] leak when use RoundedBitmapDrawable in android 6.0",
+      "bodyExcerpt": "### Description when wrap a drawable with RoundedBitmapDrawable in fresco ,after call bitmap.recycle(), it's byte[] data is still hold by native stack which cause a memory leak. here is the memry when show and destroy a image: here is the hprof，the byte[] 's GC root is Native Stack，and without anyother references : ### Reproduction app's gradle file ```groovy apply plugin: 'com.android.application' android { compileSdkVersion 28 buildToolsVersion \"29.0.0\" defaultConfig { applicationId \"com.example.imagetest\" minSdkVersion 23 targetSdkVersion 29 versionCode 1 versionName \"1.0\" testInstrumentationRunner \"androidx.test.runner.AndroidJUnitRunner\" } buildTypes { release { minifyEnabled false proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' } } } dependencies { implementation fileTree(dir: 'libs', include: ['*.jar']) implementation 'androidx.appcompat:appcompat:1.0.2' implementation 'androidx.constraintlayout:constraintlayout:1.1.3' testImplementati",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "starter-task"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "meta/fresco",
+        "language": [
+          "Kotlin",
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "605593591",
+    "url": "https://github.com/wallabag/wallabag/issues/4352",
+    "issue": {
+      "title": "3 links on an article page",
+      "bodyExcerpt": ":warning: If your issue is about an error during fetching a link, please read: http://doc.wallabag.org/en/user/errors_during_fetching.html#how-can-i-help-to-fix-that ### Issue details Check this article: https://uxdesign.cc/how-to-make-interactive-code-based-prototypes-that-feel-like-the-real-deal-even-if-you-suck-at-49da87f89282?gi=24317dd65bdc When it's saved within wallabag, the page shows 3 links to the article: - on the \"source link\" icon (normal) - on another link - on the date The latter one is also this way on the original article, so I don't say it's a problem. I don't understand why the second one. ### Environment * wallabag version (or git revision) that exhibits the issue: 2.3.8 * How did you install wallabag? Via `git clone` or by downloading the package? docker * Last wallabag version that did not exhibit the issue (if applicable): * php version: docker * OS:docker * type of hosting (shared or dedicated): dedicated * which storage system you choose at install (SQLite, MyS",
+      "labels": [
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 5,
+      "repo": {
+        "fullName": "wallabag/wallabag",
+        "language": [
+          "PHP",
+          "Twig"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "bug",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "4907700933",
+    "url": "https://github.com/stablyai/orca/issues/9125",
+    "issue": {
+      "title": "[Feature]: Add first-class OpenInterpreter agent support",
+      "bodyExcerpt": "### Problem or use case Please add first-class support for **OpenInterpreter**. Orca can already run any CLI agent, and the built-in list includes Claude Code, Codex, Qwen Code, etc., but OpenInterpreter is missing. ### Proposed solution Add it as a preset so users do not need a custom CLI entry. OpenInterpreter's mainline is now a Rust rewrite on a Codex branch (https://github.com/openinterpreter/openinterpreter). It targets low-cost open models such as Kimi K3: - Terminal: `interpreter` (or `i`) starts a session; `/model` switches models, `/harness` switches run mode - Commands run in a local sandbox; session state lives under `~/.openinterpreter` (local-first, not cloud-dependent) - Supports `interpreter acp` (Agent Client Protocol) as an editor ACP agent; also compatible with the Codex SDK It is a local-first, free/low-cost path that complements Codex and Claude Code — users can compare harnesses and models side by side in Orca. Integration should be straightforward: detect `interp",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 0,
+      "repo": {
+        "fullName": "stablyai/orca",
+        "language": [
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "5522573766",
+    "url": "https://github.com/super-productivity/super-productivity/issues/10183",
+    "issue": {
+      "title": "💡 OneDev as issue provider",
+      "bodyExcerpt": "### Problem Statement I self host OneDev https://github.com/theonedev/onedev for my private git repos. ### Possible Solution Would be great to have it integrated as an issue provider. ### Describe alternatives you've considered _No response_ ### Additional context _No response_",
+      "labels": [
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 4,
+      "repo": {
+        "fullName": "super-productivity/super-productivity",
+        "language": [
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "481511182",
+    "url": "https://github.com/elastic/elasticsearch/issues/45646",
+    "issue": {
+      "title": "Add support for collapse sort to specify how to sort  groups relative to each other",
+      "bodyExcerpt": "This is a feature request. At the moment, field collapsing will use the same scoring as the main query to choose the document that will appear in the main search results `hits`. it would be good to have a score for the main query but another score to choose which one is going to be chosen within the field-collapsed set. We can use `inner_hit` to `sort` the inner hits but this does not change the top document that has been chosen in the main hits. We can then manually choose the `inner_hit..hits.hits[0]` instead of the top hits. I think the `collapse` feature would benefit from having a `collapse_sort` that will define the hit that will be chosen at the top level. Thanks",
+      "labels": [
+        {
+          "name": ">enhancement"
+        },
+        {
+          "name": "high hanging fruit"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": ":Search Relevance/Ranking"
+        },
+        {
+          "name": "Team:Search Relevance"
+        }
+      ],
+      "commentCount": 26,
+      "repo": {
+        "fullName": "elastic/elasticsearch",
+        "language": [
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 5,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "116412321",
+    "url": "https://github.com/thunderbird/thunderbird-android/issues/893",
+    "issue": {
+      "title": "Improve error reporting on TLS connection errors",
+      "bodyExcerpt": "Since we want everyone to use secure connections we have to make it easier for users to learn what exactly was preventing a secure connection from being established. Ideally we also point them to an online resource to learn how to fix the problem.",
+      "labels": [
+        {
+          "name": "type: enhancement"
+        },
+        {
+          "name": "status: help wanted"
+        },
+        {
+          "name": "type: security"
+        }
+      ],
+      "commentCount": 7,
+      "repo": {
+        "fullName": "thunderbird/thunderbird-android",
+        "language": [
+          "Kotlin",
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "578009632",
+    "url": "https://github.com/vercel/next.js/issues/10900",
+    "issue": {
+      "title": "getInitialProps is not running when Router.replace's \"href\" and \"as\" contains hash and query params inside \"href\" change.",
+      "bodyExcerpt": "# Bug report **getInitialProps** is not running when \"href\" and \"as\" contains hash and query params inside \"href\" change when calling Router.replace or Router.push ## Bug description. When pushing or replacing url and query params inside \"href\" (**but not in \"as\"**) change, **getInitialProps** method is re-called. However, if both \"href\" and \"as\" include hash, the **getInitialProps** method is not re-called. ## To Reproduce Here is the minimum amount of code to reproduce: ``` import { useEffect } from 'react'; import Router from 'next/router'; const MyComponent = ({ query }) => { // Test1 - this works as expected /* useEffect(() => { let testCount = 0; setInterval(() => { const { route, asPath } = Router; testCount += 1; Router.replace(route + `?test=${testCount}`, asPath); }, 1000); }, []); */ // Test2 - getInitialProps is not re-called here useEffect(() => { let testCount = 0; setInterval(() => { const { route } = Router; const asPath = window.location.pathname; // using window.locat",
+      "labels": [
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "Linking and Navigating"
+        }
+      ],
+      "commentCount": 11,
+      "repo": {
+        "fullName": "vercel/next.js",
+        "language": [
+          "JavaScript",
+          "TypeScript",
+          "Rust"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "1345025803",
+    "url": "https://github.com/gatsbyjs/gatsby/issues/36427",
+    "issue": {
+      "title": "SSR: Restricting Access to Specific Pages Based on Authenticated User",
+      "bodyExcerpt": "### Preliminary Checks - [X] This issue is not a duplicate. Before opening a new issue, please search existing issues: https://github.com/gatsbyjs/gatsby/issues - [X] This issue is not a question, feature request, RFC, or anything other than a bug report. Please post those things in GitHub Discussions: https://github.com/gatsbyjs/gatsby/discussions ### Summary @KyleAMathews asked for this issue: https://github.com/gatsbyjs/gatsby/issues/1100#issuecomment-1221020314 --- A guide about how to perform simple authentication and authorization in Server-Side Rendering (SSR) using `getServerData` would be great! I would suggest that it include the following: 1. A page and related static images that are fully public (no authentication required) - eg. a login page 2. A page and related static images that are accessible only to any logged-in user - eg. an index page 3. A page and related static images that are accessible only to any admin user - eg. an admin dashboard page Further background info",
+      "labels": [
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "type: documentation"
+        },
+        {
+          "name": "not stale"
+        }
+      ],
+      "commentCount": 9,
+      "repo": {
+        "fullName": "gatsbyjs/gatsby",
+        "language": [
+          "JavaScript",
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "docs",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "805835958",
+    "url": "https://github.com/react/react-native/issues/30969",
+    "issue": {
+      "title": "Collection Name not supported by SectionList ",
+      "bodyExcerpt": "## Description Collection Name not supported by SectionList. No components can be set as any collection role. With support for \"List\" or \"Grid\" roles would these would likely work as expected. This issue is covered in-depth by parent issue #30972, please check there for more details. ## React Native version: v0.63",
+      "labels": [
+        {
+          "name": "Good first issue"
+        },
+        {
+          "name": "Platform: Android"
+        },
+        {
+          "name": "Component: SectionList"
+        },
+        {
+          "name": "Accessibility"
+        }
+      ],
+      "commentCount": 26,
+      "repo": {
+        "fullName": "react/react-native",
+        "language": [
+          "C++",
+          "Kotlin",
+          "JavaScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": true,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "4872157214",
+    "url": "https://github.com/nexu-io/open-design/issues/5549",
+    "issue": {
+      "title": "Fix RTL layout alignment on home and workspace screens",
+      "bodyExcerpt": "## Summary The Open Design UI has several layout and alignment problems when the interface is switched to RTL languages such as Arabic or Persian. The issue is visible on both the home screen and the project workspace. ## Current behavior In RTL mode, multiple surfaces appear visually misaligned or partially mirrored in a way that makes the UI feel broken: - Home view: - Top navigation and workspace tabs mix LTR and RTL ordering, with Chinese/Persian/Arabic labels appearing in awkward positions. - Recent project cards are pushed to the right side while large empty space remains on the left. - Category chips and bottom controls are not consistently aligned for RTL. - Mixed-language text inside cards is not handled cleanly. - Project workspace: - The chat panel and file workspace are visually confusing in RTL. - File workspace toolbar actions mix English and Arabic text and appear in inconsistent order. - The chat composer is anchored awkwardly near the lower-left side instead of reading",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 31,
+      "repo": {
+        "fullName": "nexu-io/open-design",
+        "language": [
+          "TypeScript",
+          "HTML"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "6472072330",
+    "url": "https://github.com/kubernetes/kubernetes/issues/144302",
+    "issue": {
+      "title": "[Flaking Test] PodResources metrics: List() gets connection refused on the kubelet socket",
+      "bodyExcerpt": "### Which jobs are flaking? The November 18, 2026 TestGrid snapshot shows **12 runs across four serial node jobs** where this test failed. JUnit from all 12 records the same `List()` connection refusal, including six runs of the release-blocking job. | Job (TestGrid) | Runs with this error | Test passed | No test result | Example failed run (UTC) | |---|---:|---:|---:|---| | [`ci-kubernetes-node-kubelet-serial-containerd`](https://testgrid.k8s.io/sig-node-release-blocking#node-kubelet-serial-containerd) **(release-blocking)** | 6 | 78 | 4 | [Nov 14, 20:17](https://prow.k8s.io/view/gs/kubernetes-ci-logs/logs/ci-kubernetes-node-kubelet-serial-containerd/2121698886346084352) | | [`ci-containerd-node-arm64-e2e-serial-ec2`](https://testgrid.k8s.io/sig-node-containerd#ci-containerd-node-arm64-e2e-serial-ec2) | 3 | 53 | 4 | [Nov 11, 13:21](https://prow.k8s.io/view/gs/kubernetes-ci-logs/logs/ci-containerd-node-arm64-e2e-serial-ec2/2120507022326632448) | | [`ci-node-crio-swap-serial`](https://t",
+      "labels": [
+        {
+          "name": "sig/node"
+        },
+        {
+          "name": "kind/flake"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "priority/important-longterm"
+        },
+        {
+          "name": "triage/accepted"
+        }
+      ],
+      "commentCount": 5,
+      "repo": {
+        "fullName": "kubernetes/kubernetes",
+        "language": [
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "test",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "5072763935",
+    "url": "https://github.com/kubernetes/kubernetes/issues/141200",
+    "issue": {
+      "title": "[Flaking Test] [sig-node] [Feature:GPUDevicePlugin] Sanity test using nvidia-smi [Provider:aws,gce] should run nvidia-smi and cuda-demo-suite [Serial]",
+      "bodyExcerpt": "### Which jobs are flaking? * [sig-release-master-blocking#gce-device-plugin-gpu-master](https://testgrid.k8s.io/sig-release-master-blocking#gce-device-plugin-gpu-master&exclude-non-failed-tests=) ### Which tests are flaking? * [Kubernetes e2e suite.[It] [sig-node] [Feature:GPUDevicePlugin] Sanity test using nvidia-smi [Provider:aws,gce] should run nvidia-smi and cuda-demo-suite [Serial]](https://prow.k8s.io/view/gs/kubernetes-ci-logs/logs/ci-kubernetes-e2e-gce-device-plugin-gpu/2084874681294262272) ### Since when has it been flaking? [02/08/2026, 02:30:38](https://prow.k8s.io/view/gs/kubernetes-ci-logs/logs/ci-kubernetes-e2e-gce-device-plugin-gpu/2083696813696618496) [04/08/2026, 10:31:01](https://prow.k8s.io/view/gs/kubernetes-ci-logs/logs/ci-kubernetes-e2e-gce-device-plugin-gpu/2084542488420290560) [05/08/2026, 08:31:03](https://prow.k8s.io/view/gs/kubernetes-ci-logs/logs/ci-kubernetes-e2e-gce-device-plugin-gpu/2084874681294262272) ### Testgrid link https://testgrid.k8s.io/sig-relea",
+      "labels": [
+        {
+          "name": "sig/node"
+        },
+        {
+          "name": "kind/flake"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "priority/important-longterm"
+        },
+        {
+          "name": "triage/accepted"
+        }
+      ],
+      "commentCount": 10,
+      "repo": {
+        "fullName": "kubernetes/kubernetes",
+        "language": [
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "test",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2000445619",
+    "url": "https://github.com/realm/SwiftLint/issues/5359",
+    "issue": {
+      "title": "Detect redundant extensions",
+      "bodyExcerpt": "## New rule request extension without any function will be avoid ### Bad ``` extension Dog {} ```",
+      "labels": [
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "rule-request"
+        }
+      ],
+      "commentCount": 7,
+      "repo": {
+        "fullName": "realm/SwiftLint",
+        "language": [
+          "Swift"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "186507577",
+    "url": "https://github.com/serverless/serverless/issues/2582",
+    "issue": {
+      "title": "Ensure options as passed to plugins is not modified",
+      "bodyExcerpt": "Within our core plugins, we frequently change the `this.option` object to pass data around. Instead we should do that in another variable and keep `this.option` read only & immutable to avoid conflicts between plugins. --- Further clarifications: Passed `options` is CLI parameters, as resolved on `sls.processedInput.options`. They are passed as second argument to initialized plugin.",
+      "labels": [
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "refactor"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "bug/design"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "serverless/serverless",
+        "language": [
+          "JavaScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "refactor",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "6866655202",
+    "url": "https://github.com/langgenius/dify/issues/48050",
+    "issue": {
+      "title": "npx jscpd . detect dup",
+      "bodyExcerpt": "``` ┌──────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐ │ Format │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │ ├──────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤ │ bash │ 10 │ 274 │ 1845 │ 0 │ 0 (0.00%) │ 0 (0.00%) │ ├──────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤ │ docker │ 1 │ 139 │ 849 │ 0 │ 0 (0.00%) │ 0 (0.00%) │ ├──────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤ │ ini │ 2 │ 92 │ 542 │ 0 │ 0 (0.00%) │ 0 (0.00%) │ ├──────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤ │ json │ 61 │ 22510 │ 77645 │ 79 │ 4027 (17.89%) │ 12619 (16.25%) │ ├──────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────",
+      "labels": [
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 5,
+      "repo": {
+        "fullName": "langgenius/dify",
+        "language": [
+          "Python",
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "refactor",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2447273640",
+    "url": "https://github.com/tauri-apps/tauri/issues/10478",
+    "issue": {
+      "title": "v2 requiring an instance of App, AppHandle or Window to get access to path functions like home_dir()",
+      "bodyExcerpt": "in v1, all you needed was to import and you had access to paths: ```rust use tauri::api::path::home_dir; #[tauri::command] fn getPath() -> Result { home_dir() ``` but now in v2, you need an instance of AppHandle: ```rust use tauri::Manager; #[tauri::command] fn getPath(app: tauri::AppHandle) -> Result { app.path().home_dir() ``` is this intended? also there's no documentation I could find on v2 usage of paths",
+      "labels": [
+        {
+          "name": "type: documentation"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 13,
+      "repo": {
+        "fullName": "tauri-apps/tauri",
+        "language": [
+          "Rust"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "docs",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "1119563347",
+    "url": "https://github.com/dotnet/runtime/issues/64539",
+    "issue": {
+      "title": "File.CopyTo: experiment with truncation and pre-allocation",
+      "bodyExcerpt": "In a very small experiment that I've performed in #61676 I've observed up to x2 perf gains that were rather specific to ext4 File System (which is the default on Linux?). As pointed by @tmds in https://github.com/dotnet/runtime/pull/61676#issuecomment-971433175 large part of the gains was simply undoing the cost of `ftruncate`. For `File.Copy($srcPath, $destPath, overwrite: true)`, `ftruncate` is currently always performed before copying the file. It's not obvious, as it's a side effect of using `FileMode.Create` here: https://github.com/dotnet/runtime/blob/c091dc3b634d47b02f2041542a93fd8870ed1ba8/src/libraries/System.Private.CoreLib/src/System/IO/FileSystem.Unix.cs#L24 the actual sys-call is performed here: https://github.com/dotnet/runtime/blob/c091dc3b634d47b02f2041542a93fd8870ed1ba8/src/libraries/System.Private.CoreLib/src/Microsoft/Win32/SafeHandles/SafeFileHandle.Unix.cs#L410-L414 It would be great to dig in more into that and see if we could make `File.Copy($srcPath, $destPath, ",
+      "labels": [
+        {
+          "name": "area-System.IO"
+        },
+        {
+          "name": "tenet-performance"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 5,
+      "repo": {
+        "fullName": "dotnet/runtime",
+        "language": [
+          "C#"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "5879474908",
+    "url": "https://github.com/meshery/meshery/issues/22400",
+    "issue": {
+      "title": "[Docs] Fix outdated registry terminology and incorrect documentation",
+      "bodyExcerpt": "Several comments, error messages, CLI examples, and contributor instructions in Meshery still use outdated terminology or contain incorrect guidance. This issue aims to correct these inconsistencies and remove unsafe database troubleshooting advice without changing application behavior or public interfaces. ## Tasks 1. **Error messages — `server/handlers/error.go`** - Update the legacy `MeshModel` wording in `ErrGetMeshModels` to use clear, current registry/model terminology. - Remove the recommendation to drop database tables. - Replace it with safe troubleshooting guidance, such as checking server logs, database connectivity, and model definitions. - Do not promise that restarting the server will automatically repair database problems. 2. **Seeding comments — `server/cmd/main.go`** - Correct comments that refer to the outdated `meshmodel` directory. - Ensure comments accurately describe the policy initialization and model-seeding flow. 3. **Registration logs — `server/models/seed_mod",
+      "labels": [
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "area/docs"
+        },
+        {
+          "name": "language/markdown"
+        },
+        {
+          "name": "framework/hugo"
+        }
+      ],
+      "commentCount": 18,
+      "repo": {
+        "fullName": "meshery/meshery",
+        "language": [
+          "Go",
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "docs",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "830645786",
+    "url": "https://github.com/dotnet/runtime/issues/49561",
+    "issue": {
+      "title": "HTTP/3: QPack dynamic compression and decompression",
+      "bodyExcerpt": "I believe QPackEncoder and QPackDecoder currently only support static header compression. .NET should support dynamic compression to reduce network traffic and potentially save CPU usage spent encoding/decoding uncompressed header values.",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "area-System.Net.Http"
+        },
+        {
+          "name": "tenet-performance"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 9,
+      "repo": {
+        "fullName": "dotnet/runtime",
+        "language": [
+          "C#"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 5,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "1500428437",
+    "url": "https://github.com/mattermost/mattermost/issues/21901",
+    "issue": {
+      "title": "Interactive Dialogs timeout forbiddingly short in slash command integrations ",
+      "bodyExcerpt": "#### Summary The interactive dialog timeout is hard coded to 3s. Integrating with external vendor solutions even basic network as well as application layer latency render integrations nonviable because the dialog will expire before the external system would even have a chance to answer. This issue was raised by multiple individuals over the years : https://forum.mattermost.com/t/trigger-id-lifetime/8562/4 While not strictly speaking a bug this limitation severely limits the platform being viable for integrations, which seems highly problematic as vendors such as Slack shine in ease of support for integrations. Obviously we want MM to be viable for adoption. #### Steps to reproduce Build a slash command contacting a slightly slow API. #### Expected behavior Timeout should have a more reasonable default or be entirely configurable. #### Observed behavior (that appears unintentional) Timeouts #### Possible fixes Change constant or expose as ENV variable https://github.com/mattermost/matte",
+      "labels": [
+        {
+          "name": "Difficulty/1:Easy"
+        },
+        {
+          "name": "Tech/Go"
+        },
+        {
+          "name": "Good First Issue"
+        },
+        {
+          "name": "Help Wanted"
+        }
+      ],
+      "commentCount": 14,
+      "repo": {
+        "fullName": "mattermost/mattermost",
+        "language": [
+          "TypeScript",
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2540175675",
+    "url": "https://github.com/vapor/vapor/issues/3237",
+    "issue": {
+      "title": "Include Request URL in RouteNotFound Error",
+      "bodyExcerpt": "## Description Currently, the `RouteNotFound` error in Vapor does not provide information about the requested URL that caused the 404 error. When debugging route issues or reviewing logs, it's important to know which URL triggered the error, especially in complex applications. By including the request URL in the `RouteNotFound` error, it would be easier to identify routing issues without needing to manually trace the request. ## Proposed Change Modify the `DefaultResponder`'s 404 handling to include the request URL in the `RouteNotFound` error. This can be done by updating the `NotFoundResponder` to return a `RouteNotFound` error with the requested URL, as shown below: ```swift private struct NotFoundResponder: Responder { func respond(to request: Request) -> EventLoopFuture { request.eventLoop.makeFailedFuture(RouteNotFound(route: request.url.string)) } } struct RouteNotFound: Error, CustomStringConvertible { let route: String var description: String { \"No route found for \\\"\\(route)\\\"",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 2,
+      "repo": {
+        "fullName": "vapor/vapor",
+        "language": [
+          "Swift"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "6982649675",
+    "url": "https://github.com/rclone/rclone/issues/10614",
+    "issue": {
+      "title": "[feat.] add backend \"OpenList\"",
+      "bodyExcerpt": "### Before you start - [x] I have searched the [forum](https://forum.rclone.org/) and the existing issues and this hasn't already been requested. - [x] I have checked the latest beta and this feature doesn't already exist. ### Associated forum post URL _No response_ ### rclone version rclone v1.76.1 - os/version: ubuntu 22.04 (64 bit) - os/kernel: 5.15.0-204-generic (x86_64) - os/type: linux - os/arch: amd64 - go/version: go1.27.5 - go/linking: static - go/tags: none ### What problem are you trying to solve? need backend OpenList, can better manager openlist's files and close `Alist v3`'s issue api doc https://fox.oplist.org/ ### How do you think rclone should be changed to solve that? hmmm ### Getting involved - [x] I'm willing to help implement, test or fund this feature.",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "new backend"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 0,
+      "repo": {
+        "fullName": "rclone/rclone",
+        "language": [
+          "Go"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2023914466",
+    "url": "https://github.com/microsoft/vscode/issues/199953",
+    "issue": {
+      "title": "Aux window: should change the cursor style within the dropping area",
+      "bodyExcerpt": "Currently, when attempting to drop the window on the desktop, the cursor indicates 'not allowed.' However, once the editor can be dragged outside, the cursor should switch to the appropriate grabbing icon. Alternatively, it would be beneficial if an animation similar to the Chromium browser's could be implemented. //cc @bpasero https://github.com/microsoft/vscode/assets/50770619/81ce6fd7-e75e-4222-b3e6-d6273afbd66f",
+      "labels": [
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "feature-request"
+        },
+        {
+          "name": "workbench-dnd"
+        },
+        {
+          "name": "workbench-auxwindow"
+        }
+      ],
+      "commentCount": 8,
+      "repo": {
+        "fullName": "microsoft/vscode",
+        "language": [
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "3186208945",
+    "url": "https://github.com/ImranR98/Obtainium/issues/2381",
+    "issue": {
+      "title": "English string change suggestions",
+      "bodyExcerpt": "App \"Select Source\" —> \"Select source\" \"Apply version string extraction Regex to entire page\" —> \"Apply the version string extraction regular expression to the entire page\" \"Version string extraction RegEx\" —> \"Version string extraction regular expression\" README and wiki Make them sentence case \"Package ID\" —> \"Package name\" Issue templates \"Suggest a new Source, setting, or other feature\" —> \"Suggest a new source, setting, or other feature\" \"1. It is not already possible to use the HTML Source for your purposes.\" —> \"1. It is not already possible to use the HTML source for your purposes.\" \"The App version (or any release-specific identifier - a \"pseudo-version\") for the latest release\" —> \"The app version (or any release-specific identifier - a \"pseudo-version\") for the latest release\" \"Note that the Web scraper cannot deal with JavaScript-enabled content.\" —> 'Note that the web scraper cannot deal with JavaScript-enabled content.\" \"Note that app-specific Sources are less likely to b",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "UI"
+        }
+      ],
+      "commentCount": 1,
+      "repo": {
+        "fullName": "ImranR98/Obtainium",
+        "language": [
+          "Dart"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 1,
+      "type": "docs",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2108958903",
+    "url": "https://github.com/mobile-dev-inc/Maestro/issues/1665",
+    "issue": {
+      "title": " Command to install APK or APP files from a URL ",
+      "bodyExcerpt": "# Feature Request There should be a command like `installApp` - that allows you to install an APP or APK file from a URL ## Why it is needed Sometimes you want to test the interaction between different apps - `installApp` would provide a convenient way to install these apps. Right now I am downloading APKs via Chrome, and I have to toggle a bunch of security settings to get it to work.",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "maestro cli"
+        },
+        {
+          "name": "P2"
+        },
+        {
+          "name": "awaiting maestro 3.0"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "mobile-dev-inc/Maestro",
+        "language": [
+          "Kotlin"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2100288168",
+    "url": "https://github.com/oven-sh/bun/issues/8480",
+    "issue": {
+      "title": "Default locale for`Intl.DateTimeFormat` should match `$LANG` environment variable",
+      "bodyExcerpt": "### What version of Bun is running? 1.0.25+a8ff7be64 ### What platform is your computer? Darwin 23.3.0 arm64 arm ### What steps can reproduce the bug? ```sh > bun repl > Intl.DateTimeFormat().resolvedOptions().locale 'en-US' ``` ### What is the expected behavior? In node, deno and browsers, it is always the user's language preference. In my case it's `zh-CN`, which corresponds to the value obtained by running `echo $LANG` in the terminal. ### What do you see instead? Always `en-US` ### Additional information _No response_",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "confirmed bug"
+        }
+      ],
+      "commentCount": 7,
+      "repo": {
+        "fullName": "oven-sh/bun",
+        "language": [
+          "Rust"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "4411782748",
+    "url": "https://github.com/TeamNewPipe/NewPipe/issues/13487",
+    "issue": {
+      "title": "Keep history control buttons visible when scrolling up long history lists",
+      "bodyExcerpt": "### Checklist - [x] I am able to reproduce the bug with the latest version given here: [CLICK THIS LINK](https://github.com/TeamNewPipe/NewPipe/releases/latest). - [x] I made sure that there are *no existing issues* - [open](https://github.com/TeamNewPipe/NewPipe/issues) or [closed](https://github.com/TeamNewPipe/NewPipe/issues?q=is%3Aissue+is%3Aclosed) - which I could contribute my information to. - [x] I have read the [FAQ](https://newpipe.net/FAQ/) and my problem isn't listed. - [x] I have taken the time to fill in all the required details. I understand that the bug report will be dismissed otherwise. - [x] This issue contains only one bug. - [x] I have read and understood the [contribution guidelines](https://github.com/TeamNewPipe/NewPipe/blob/dev/.github/CONTRIBUTING.md). - [x] I have read and understood the [AI policy](https://github.com/TeamNewPipe/NewPipe/blob/dev/.github/CONTRIBUTING.md#ai-policy). The content of this bug report is not generated by AI. ### Affected version 0.",
+      "labels": [
+        {
+          "name": "feature request"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "GUI"
+        }
+      ],
+      "commentCount": 6,
+      "repo": {
+        "fullName": "TeamNewPipe/NewPipe",
+        "language": [
+          "Java",
+          "Kotlin"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "1806639901",
+    "url": "https://github.com/ImranR98/Obtainium/issues/686",
+    "issue": {
+      "title": "sound effect after downloading update / when update is detected",
+      "bodyExcerpt": "why? exciting i guess lol. should be like a happy little noise thats optional",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "low priority"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "ImranR98/Obtainium",
+        "language": [
+          "Dart"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "1830174195",
+    "url": "https://github.com/ClickHouse/ClickHouse/issues/52844",
+    "issue": {
+      "title": "windowFunnel `strict_increase` behaves incorrectly if there is chain with events with the repeating subchain",
+      "bodyExcerpt": "**Does it reproduce on recent release?** Yes, 26.2 **How to reproduce** https://fiddle.clickhouse.com/db111d9b-14d0-41bc-bf56-310b6f1fa0ec ```sql SELECT recording_id, windowFunnel(100000, 'strict_increase')(time, event_type = 'page_visit0', event_type = 'page_visit1', event_type = 'page_visit2', event_type = 'page_visit3') AS level FROM ( SELECT number AS recording_id, event_type, time FROM numbers(1) ARRAY JOIN ['page_visit0', 'page_visit1', 'page_visit2', 'page_visit3', 'page_visit1', 'page_visit2', 'page_visit3', 'page_visit1', 'page_visit2', 'page_visit3'] AS event_type, [1, 2, 2, 2, 3, 3, 3, 4, 4, 4] AS time ) GROUP BY recording_id ``` Result: ``` ┌─recording_id─┬─level─┐ │ 0 │ 2 │ └──────────────┴───────┘ ``` Expected: ``` ┌─recording_id─┬─level─┐ │ 0 │ 4 │ └──────────────┴───────┘ ``` ClickHouse should return 4, because it can take this chain: page_visit0 at 1, page_visit1 at 2, page_visit2 at 3, page_visit3 at 4 **Additional context** Basically here: https://github.com/ClickHou",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "comp-aggregate-functions"
+        },
+        {
+          "name": "external"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "ClickHouse/ClickHouse",
+        "language": [
+          "C++",
+          "Python",
+          "Shell"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "591831766",
+    "url": "https://github.com/microsoft/PowerToys/issues/1828",
+    "issue": {
+      "title": "[Run] Vim (j,k) feature or other keys combinations to navigate items",
+      "bodyExcerpt": "# Summary of the new feature/enhancement Many Vim users would love to have `j` and `k` keys to navigate listed items after focusing it with Tab key.",
+      "labels": [
+        {
+          "name": "Issue-Bug"
+        },
+        {
+          "name": "Idea-Enhancement"
+        },
+        {
+          "name": "Help Wanted"
+        },
+        {
+          "name": "Product-PowerToys Run"
+        },
+        {
+          "name": "Area-User Interface"
+        },
+        {
+          "name": "Area-Accessibility"
+        },
+        {
+          "name": "PowerToys_Win32"
+        }
+      ],
+      "commentCount": 4,
+      "repo": {
+        "fullName": "microsoft/PowerToys",
+        "language": [
+          "C",
+          "C#",
+          "C++"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "1641774208",
+    "url": "https://github.com/storybookjs/storybook/issues/21783",
+    "issue": {
+      "title": "[Bug]: Storybook is messing with query params",
+      "bodyExcerpt": "### Describe the bug I remember we already had issues using standard URL Encoding while using v6 so we settled to use base64 instead (using atob/btoa). Now, after upgrading to v7 RC8, I've noticed that changing a `globalTypes` will mess up my value. ### To Reproduce Open site with query string included (this is a valid base64 string): ``` &foo=aW1wb3J0IHsgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7IEFjY29yZGlvbiB9IGZyb20gJ0BnZG0tdWkvcmVhY3QtY29tcG9uZW50cyc7Cgpjb25zdCBDb21wb25lbnQgPSAoeyAuLi5wcm9wcyB9KSA9PiB7CiAgY29uc3QgW2V4cGFuZGVkLCBzZXRFeHBhbmRlZF0gPSB1c2VTdGF0ZSgpOwogIHJldHVybiAoCiAgICA8QWNjb3JkaW9uCiAgICAgIGV4cGFuZGVkPXtleHBhbmRlZH0KICAgICAgb25DaGFuZ2U9eyhldnQpID0%2BIHsKICAgICAgICByZXR1cm4gc2V0RXhwYW5kZWQoZXZ0LnRhcmdldC5jaGVja2VkMik7CiAgICAgIH19CiAgICAgIHsuLi5wcm9wc30KICAgID4KICAgICAgPEFjY29yZGlvbi5IZWFkZXI%2BVGl0bGU8L0FjY29yZGlvbi5IZWFkZXI%2BCiAgICAgIDxkaXY%2BVGVzdCBJbSB0aGUgY29udGVudCBvZiB0aGUgYWNjb3JkaW9uPC9kaXY%2BCiAgICA8L0FjY29yZGlvbj4KICApOwp9OwoKIGV4cG9ydCBkZWZhdWx0IENvbXBv",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "addon: toolbars"
+        },
+        {
+          "name": "args"
+        },
+        {
+          "name": "sev:S3"
+        },
+        {
+          "name": "triage:reviewed"
+        }
+      ],
+      "commentCount": 0,
+      "repo": {
+        "fullName": "storybookjs/storybook",
+        "language": [
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "6176350429",
+    "url": "https://github.com/PipedreamHQ/pipedream/issues/22400",
+    "issue": {
+      "title": "Create Embedding",
+      "bodyExcerpt": "**Is there a specific app this action is for?** **Please provide a link to the relevant API docs for the specific service / operation.**",
+      "labels": [
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "action"
+        }
+      ],
+      "commentCount": 0,
+      "repo": {
+        "fullName": "PipedreamHQ/pipedream",
+        "language": [
+          "JavaScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": true,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "390515970",
+    "url": "https://github.com/dotnet/aspnetcore/issues/4765",
+    "issue": {
+      "title": "Read additional KestrelServerOptions from config",
+      "bodyExcerpt": "The new configuration APIs will read endpoints with their certificates and the default certificate. https://github.com/aspnet/KestrelHttpServer/pull/2186 Here are other KestrelServerOptions to consider reading from config (Unsorted): - bool AddServerHeader - SchedulingMode ApplicationSchedulingMode - KestrelServerLimits Limits - long? MaxResponseBufferSize - long? MaxRequestBufferSize - int MaxRequestLineSize - int MaxRequestHeadersTotalSize - int MaxRequestHeaderCount - long? MaxRequestBodySize - TimeSpan KeepAliveTimeout - TimeSpan RequestHeadersTimeout - long? MaxConcurrentConnections - long? MaxConcurrentUpgradedConnections - MinDataRate MinRequestBodyDataRate - MinDataRate MinResponseDataRate - Per Endpoint ListenOptions - bool NoDelay - ~~HttpProtocols Protocols~~ https://github.com/aspnet/AspNetCore/commit/f38f60f8cefe45bd4078b25773becc105b8c7bbc - Per Https Endpoint HttpsConnectionAdapterOptions - ClientCertificateMode ClientCertificateMode - SslProtocols SslProtocols - bool Ch",
+      "labels": [
+        {
+          "name": "Needs: Design"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "enhancement"
+        },
+        {
+          "name": "feature-kestrel"
+        },
+        {
+          "name": "affected-few"
+        },
+        {
+          "name": "severity-minor"
+        },
+        {
+          "name": "area-networking"
+        }
+      ],
+      "commentCount": 38,
+      "repo": {
+        "fullName": "dotnet/aspnetcore",
+        "language": [
+          "C#"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2850989192",
+    "url": "https://github.com/microsoft/vscode/issues/240657",
+    "issue": {
+      "title": "Git - Reveal in Explorer View not working for diff file view",
+      "bodyExcerpt": "Type: Bug If you open a file from source control to see changes, and right click the tab, `Reveal in Explorer View`, nothing happens. It should focus on the file in the source tree. Also the icon on top right that lets you switch between current/diff file (`Open file`) is not there when it's a new file with a green `A` in source control. This icon is handy in same way as `Reveal in Explorer View`. VS Code version: Code 1.97.1 (e249dada235c2083c83813bd65b7f4707fb97b76, 2025-02-10T13:13:58.153Z) OS version: Windows_NT x64 10.0.22631 Modes:",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "help wanted"
+        },
+        {
+          "name": "git"
+        },
+        {
+          "name": "team-low-hanging"
+        }
+      ],
+      "commentCount": 3,
+      "repo": {
+        "fullName": "microsoft/vscode",
+        "language": [
+          "TypeScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 2,
+      "type": "bug",
+      "beginnerFriendly": true,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2543496875",
+    "url": "https://github.com/bazelbuild/bazel/issues/23720",
+    "issue": {
+      "title": "allow repository_rules to run on stale state",
+      "bodyExcerpt": "### Description of the feature request: repository_rules are a way to run arbitrary imperative operations during bazel's loading phase. The default is that bazel clears their output folder before each execution of the repository rule - a good default, but it makes some use cases challenging. I propose adding a parameter to repository_rule: `clear_output_folder_before_fetch` which should be True by default (maintaining current behavior), but could be set to False for use cases that trust their rules to properly handle stale state. ### Which category does this issue belong to? Rules API ### What underlying problem are you trying to solve with this feature? I've written a repository rule using yarn to install node_modules/ which we've integrated with our custom js library rules. Yarn itself has a ton of logic to handle incremental updating of the generated node_modules/, so that `yarn install` after a small change to the yarn.lock can take a few seconds rather than a minute or more. Since",
+      "labels": [
+        {
+          "name": "type: feature request"
+        },
+        {
+          "name": "P2"
+        },
+        {
+          "name": "team-ExternalDeps"
+        },
+        {
+          "name": "help wanted"
+        }
+      ],
+      "commentCount": 8,
+      "repo": {
+        "fullName": "bazelbuild/bazel",
+        "language": [
+          "Java"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "2662506130",
+    "url": "https://github.com/TeamNewPipe/NewPipe/issues/11708",
+    "issue": {
+      "title": "Crash while scrolling comments section or playing popup and rotating the phone",
+      "bodyExcerpt": "### Checklist - [x] I am able to reproduce the bug with the latest version given here: [CLICK THIS LINK](https://github.com/TeamNewPipe/NewPipe/releases/latest). - [X] I made sure that there are *no existing issues* - [open](https://github.com/TeamNewPipe/NewPipe/issues) or [closed](https://github.com/TeamNewPipe/NewPipe/issues?q=is%3Aissue+is%3Aclosed) - which I could contribute my information to. - [X] I have read the [FAQ](https://newpipe.net/FAQ/) and my problem isn't listed. - [X] I have taken the time to fill in all the required details. I understand that the bug report will be dismissed otherwise. - [X] This issue contains only one bug. - [X] I have read and understood the [contribution guidelines](https://github.com/TeamNewPipe/NewPipe/blob/dev/.github/CONTRIBUTING.md). ### Affected version 0.27.2 ### Steps to reproduce the bug 1. I searched for a chinese song. 2. I clicked on a video, and listened for a moment. 3. I minimize the video, then pick another one (also in chinese) a",
+      "labels": [
+        {
+          "name": "bug"
+        },
+        {
+          "name": "good first issue"
+        },
+        {
+          "name": "comments"
+        }
+      ],
+      "commentCount": 8,
+      "repo": {
+        "fullName": "TeamNewPipe/NewPipe",
+        "language": [
+          "Java",
+          "Kotlin"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "bug",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "3126769733",
+    "url": "https://github.com/rubocop/rubocop/issues/14256",
+    "issue": {
+      "title": "Naming/PredicateMethod: more detailed introspection of the method body",
+      "bodyExcerpt": "## Is your feature request related to a problem? Please describe. One more idea/suggestion about Naming/PredicateName after trying to apply it to a large codebase. There is one widespread pattern that triggers the cop which feels \"wrong\": ```ruby def do_something return false unless should_be_done? internal_do_something true end ``` I.e., the main thing about the method is side effects, but it also returns booleans indicating whether it has invoked something or not. It shouldn't be named like a predicate, but the cop will suggest so. ## Describe the solution you'd like How can we filter out those methods? It is not very simple but pretty straightforward: * starting from each return value * go back through statements in the method body * ...and check if this statement assigns some value used to calculate the return value; if not, it is not a predicate. E.g., this is not a predicate: ```ruby def foo File.write('test.log', some_data) # this doesn't participate in result true end ``` ...an",
+      "labels": [
+        {
+          "name": "feature request"
+        },
+        {
+          "name": "good first issue"
+        }
+      ],
+      "commentCount": 8,
+      "repo": {
+        "fullName": "rubocop/rubocop",
+        "language": [
+          "Ruby"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 3,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": false,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  },
+  {
+    "id": "805842110",
+    "url": "https://github.com/react/react-native/issues/30974",
+    "issue": {
+      "title": "Position in Collection not supported by SectionList ",
+      "bodyExcerpt": "## Description Position in Collection not supported by SectionList. No components can be set as any collection role. With support for \"List\" or \"Grid\" roles would these would likely work as expected. This issue is covered in-depth by parent issue #30977, please check there for more details. ## React Native version: 0.63",
+      "labels": [
+        {
+          "name": "Good first issue"
+        },
+        {
+          "name": "Platform: Android"
+        },
+        {
+          "name": "Component: SectionList"
+        },
+        {
+          "name": "Accessibility"
+        }
+      ],
+      "commentCount": 22,
+      "repo": {
+        "fullName": "react/react-native",
+        "language": [
+          "C++",
+          "Kotlin",
+          "JavaScript"
+        ]
+      }
+    },
+    "reference": {
+      "difficulty": 4,
+      "type": "feature",
+      "beginnerFriendly": false,
+      "templated": true,
+      "labeledBy": "claude-review (needs human spot-check)"
+    }
+  }
+]

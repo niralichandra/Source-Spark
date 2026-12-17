@@ -2,12 +2,13 @@
 
 **Find your way into open source.** Source Spark helps developers discover open-source projects that match their stack and skill level, compare how active and competitive they are, and follow a guided roadmap from zero to a first merged pull request.
 
-> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: AI-analyzed issues and personalized recommendations.
+> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: personalized recommendations and learning roadmaps.
 
 ## Features
 
 - **Sign in with GitHub:** your profile (languages, stack, experience level) is built automatically from your public repositories and merged pull requests, and you can adjust it any time
-- **Personalized issue search:** Find Issues starts from the languages in your profile
+- **AI issue analysis:** every beginner issue gets an AI-estimated difficulty (1–5), effort, required skills and a one-line summary (Claude Haiku, batched, with a daily spending cap). Mass-produced "issue farms" are detected and hidden
+- **Personalized issue search:** Find Issues starts from your profile's languages and a difficulty range that matches your experience
 - **Saved items:** bookmark issues and projects for later
 - **Live GitHub data:** hundreds of active repositories that label beginner issues, discovered across 14 languages and refreshed automatically
 - **Find Issues:** beginner-friendly issues that are *actually available*: nobody assigned, nobody asking to take them, no open pull request already fixing them, and not stale
@@ -24,6 +25,7 @@
 |---|---|
 | Frontend | React 19, Vite, React Router 7, TanStack Query, Axios |
 | Backend | Node.js, Express 5, Mongoose 9, zod, helmet, express-rate-limit |
+| AI | Claude Haiku 5.5 via the Anthropic API (Message Batches, structured outputs) |
 | Database | MongoDB (local or Atlas) |
 | Auth | GitHub OAuth, JWT in httpOnly cookies, bcrypt |
 | Tests / CI | Vitest, Supertest, mongodb-memory-server, GitHub Actions |
@@ -85,6 +87,16 @@ The sync runs as a background worker: repositories are refreshed daily and issue
 - `npm run dev:all` runs the API, the web app **and** the worker together.
 - In production, run the worker as its own process (`npm run worker --prefix backend`), or set `RUN_WORKER_IN_API=true` to run it inside the API process on hosts without background workers.
 
+### Optional: AI issue analysis
+
+Set `ANTHROPIC_API_KEY` in `backend/.env` (create a key at [console.anthropic.com](https://console.anthropic.com), and set a spend limit there too). The worker then analyzes new and changed issues with **Claude Haiku 5.5**:
+
+- issues are sent as **Message Batches** (half price; results usually within an hour) and each issue is analyzed only once, again only when its text changes
+- `ANALYSIS_DAILY_BUDGET_USD` (default `1`) is a hard daily cap based on actual usage; at about $0.0002 per issue, $1 covers roughly 4,000 issues
+- results are structured JSON (difficulty, type, skills, effort, summary, beginner-friendly, actionable, templated), validated before they're stored
+
+Run `npm run analyze --prefix backend` to analyze once and wait for the results. Accuracy is measured against a labeled set of real issues; see [ml/README.md](ml/README.md).
+
 ### Run everything with Docker
 
 ```bash
@@ -104,6 +116,8 @@ Run from the repository root:
 | `npm run dev` | Run the API and the web app together with hot reload |
 | `npm run dev:all` | Same, plus the GitHub sync worker |
 | `npm run sync` | Sync repositories and issues from GitHub once |
+| `npm run analyze --prefix backend` | Analyze new or changed issues with Claude once and wait for the batch |
+| `npm run eval:analysis --prefix backend` | Measure analysis accuracy against the labeled eval set (see [ml/README.md](ml/README.md)) |
 | `npm run seed` | Create the demo account, and sample projects if nothing has been synced yet |
 | `npm test` | Run the backend test suite (uses an in-memory MongoDB, no setup needed) |
 | `npm run lint` | Lint backend and frontend |
@@ -159,7 +173,7 @@ Base URL: `http://localhost:5000/api`
 | GET | `/projects` | List projects. Query: `search`, `language`, `techStack` (comma-separated), `activityLevel`, `competitionLevel`, `sort` (`stars` \| `issues` \| `activity` \| `updated` \| `name`), `page`, `limit` (max 50) |
 | GET | `/projects/meta` | Available filter values with counts |
 | GET | `/projects/:id` | One project |
-| GET | `/issues` | Open beginner issues. Query: `search`, `language`, `category` (`good-first-issue`, `help-wanted`, `documentation`, `bug`, `enhancement`), `availability` (`open` by default, or `claimed`, `in_progress`, `stale`, `all`), `repo` (`owner/name`), `sort` (`updated` \| `newest` \| `least_discussed` \| `stars`), `page`, `limit` (max 50) |
+| GET | `/issues` | Open beginner issues, with AI `analysis` when available. Query: `search`, `language`, `category` (`good-first-issue`, `help-wanted`, `documentation`, `bug`, `enhancement`), `difficulty` (1–5, comma-separated), `availability` (`open` by default, or `claimed`, `in_progress`, `stale`, `all`), `hideTemplated` (default `true`), `repo` (`owner/name`), `maxPerRepo`, `sort` (`updated` \| `newest` \| `least_discussed` \| `stars` \| `easiest`), `page`, `limit` (max 50) |
 | GET | `/issues/meta` | Issue filter values with counts |
 | GET | `/issues/:id` | One issue |
 | GET | `/stats` | Totals (projects, available issues, languages) and last sync times |
@@ -179,7 +193,7 @@ Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically 
 | 0 · Foundation: security, real API data, tests, CI | ✅ Done |
 | 1 · Live GitHub repo + issue sync | ✅ Done |
 | 2 · GitHub sign-in + developer profiles | ✅ Done |
-| 3 · AI issue analysis (difficulty, skills, summary) | Planned |
+| 3 · AI issue analysis (difficulty, skills, summary) | ✅ Done |
 | 4 · Personalized recommendations | Planned |
 | 5 · Personalized learning roadmaps | Planned |
 | 6 · Own ML difficulty model | Planned |

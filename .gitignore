@@ -26,3 +26,6 @@ Thumbs.db
 __pycache__/
 *.pyc
 .venv/
+
+# Generated evaluation results (the labeled eval set in ml/eval/issues.json is committed)
+ml/eval/results/

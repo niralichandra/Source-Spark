@@ -13,10 +13,10 @@ const start = async () => {
   // Single-process mode for hosts without background workers (e.g. free tiers).
   let stopScheduler = () => {};
   if (env.RUN_WORKER_IN_API) {
-    if (env.GITHUB_TOKEN) {
+    if (env.GITHUB_TOKEN || env.ANTHROPIC_API_KEY) {
       stopScheduler = require('./jobs').startScheduler(env);
     } else {
-      console.warn('RUN_WORKER_IN_API is true but GITHUB_TOKEN is not set; GitHub sync is disabled');
+      console.warn('RUN_WORKER_IN_API is true but neither GITHUB_TOKEN nor ANTHROPIC_API_KEY is set; background jobs are disabled');
     }
   }
 

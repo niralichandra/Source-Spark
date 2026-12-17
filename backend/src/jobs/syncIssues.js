@@ -46,7 +46,13 @@ const mapIssue = (node, project, now) => {
   return {
     githubId: node.databaseId,
     project: project._id,
-    repo: { fullName: project.fullName, url: project.repoUrl, stars: project.stars, language: project.language },
+    repo: {
+      fullName: project.fullName,
+      url: project.repoUrl,
+      stars: project.stars,
+      language: project.language,
+      issueFarm: Boolean(project.issueFarm), // set by issue analysis; kept so the sync doesn't reset it
+    },
     number: node.number,
     url: node.url,
     title: node.title,
@@ -77,7 +83,7 @@ const syncIssues = async ({ github, config, now = new Date(), logger = console }
   const projects = await Project.find({ githubId: { $exists: true }, newcomerIssueCount: { $gt: 0 } })
     .sort({ stars: -1 })
     .limit(config.maxRepos)
-    .select('fullName repoUrl stars language')
+    .select('fullName repoUrl stars language issueFarm')
     .lean();
 
   const syncedProjectIds = [];
