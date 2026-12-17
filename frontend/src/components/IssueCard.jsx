@@ -1,4 +1,4 @@
-import { FiClock, FiExternalLink, FiMessageSquare, FiStar } from 'react-icons/fi';
+import { FiCheck, FiClock, FiExternalLink, FiMessageSquare, FiStar, FiX } from 'react-icons/fi';
 import { compactNumber, timeAgo } from '../lib/format';
 import SaveButton from './SaveButton';
 import { recordInteraction } from '../hooks/useSaved';
@@ -30,7 +30,13 @@ function DifficultyBadge({ level }) {
   );
 }
 
-function IssueCard({ issue, context = 'issues' }) {
+/**
+ * @param {object} props
+ * @param {object} props.issue
+ * @param {string} [props.context]       where the card is shown (for interaction logging)
+ * @param {() => void} [props.onDismiss]  shows a "Not for me" button (recommendations)
+ */
+function IssueCard({ issue, context = 'issues', onDismiss }) {
   const status = AVAILABILITY[issue.availability] || AVAILABILITY.open;
   const analysis = issue.analysis?.difficulty ? issue.analysis : null;
   const logOpen = () => recordInteraction('issue', issue._id, 'open', context);
@@ -55,6 +61,16 @@ function IssueCard({ issue, context = 'issues' }) {
           {issue.title} <span className="issue-card__number">#{issue.number}</span>
         </a>
       </h3>
+
+      {issue.recommendation?.reasons?.length ? (
+        <ul className="why-list" aria-label="Why this is recommended">
+          {issue.recommendation.reasons.map((reason) => (
+            <li key={reason}>
+              <FiCheck /> {reason}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {analysis ? (
         <div className="issue-card__analysis">
@@ -89,6 +105,11 @@ function IssueCard({ issue, context = 'issues' }) {
           <FiMessageSquare /> {issue.commentCount}
         </span>
         <span>Active {timeAgo(issue.lastActivityAt)}</span>
+        {onDismiss ? (
+          <button type="button" className="text-btn dismiss-btn" onClick={onDismiss}>
+            <FiX /> Not for me
+          </button>
+        ) : null}
         <a href={issue.url} target="_blank" rel="noreferrer" className="link-chip issue-card__open" onClick={logOpen}>
           Open on GitHub <FiExternalLink />
         </a>

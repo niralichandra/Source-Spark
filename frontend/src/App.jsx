@@ -13,6 +13,7 @@ import ProgramsPage from './pages/ProgramsPage';
 import OnboardingPage from './pages/OnboardingPage';
 import ProfilePage from './pages/ProfilePage';
 import SavedPage from './pages/SavedPage';
+import ForYouPage from './pages/ForYouPage';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Navigate to="home" replace />} />
             <Route path="home" element={<DashboardHome />} />
+            <Route path="for-you" element={<ForYouPage />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="issues" element={<IssuesPage />} />
             <Route path="sheet" element={<SheetPage />} />
