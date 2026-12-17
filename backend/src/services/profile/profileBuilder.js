@@ -30,6 +30,9 @@ const normalizeLanguage = (name, size) => {
 const PROFILE_QUERY = `query Profile($login: String!, $prQuery: String!) {
   user(login: $login) {
     createdAt
+    contributionsCollection {
+      contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
+    }
     repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, orderBy: { field: PUSHED_AT, direction: DESC }) {
       totalCount
       nodes {
@@ -68,6 +71,20 @@ const recencyWeight = (pushedAt, now) => {
 const normalize = (totals) => {
   const sum = Object.values(totals).reduce((a, b) => a + b, 0);
   return sum === 0 ? {} : Object.fromEntries(Object.entries(totals).map(([key, value]) => [key, value / sum]));
+};
+
+/**
+ * GitHub's public contribution calendar, compacted: the first day plus one count per day (about 365 numbers).
+ * Private contributions are included only if the user enabled that on GitHub; we never see their details.
+ */
+const compactCalendar = (calendar) => {
+  const days = (calendar?.weeks ?? []).flatMap((week) => week.contributionDays);
+  if (days.length === 0) return undefined;
+  return {
+    start: days[0].date,
+    counts: days.map((day) => day.contributionCount),
+    total: calendar.totalContributions,
+  };
 };
 
 const plural = (count, word) => {
@@ -169,6 +186,7 @@ const computeProfile = (raw, now = new Date()) => {
     publicRepos,
     ownStars,
     githubCreatedAt: new Date(raw.user.createdAt),
+    calendar: compactCalendar(raw.user.contributionsCollection?.contributionCalendar),
     refreshedAt: now,
   };
 };
@@ -186,4 +204,4 @@ const applyDetectedProfile = (user, detected) => {
   }
 };
 
-module.exports = { fetchGithubActivity, computeProfile, applyDetectedProfile, experienceFor, PROFILE_QUERY };
+module.exports = { fetchGithubActivity, computeProfile, applyDetectedProfile, experienceFor, compactCalendar, PROFILE_QUERY };

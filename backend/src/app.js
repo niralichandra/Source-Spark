@@ -14,6 +14,7 @@ const issueRoutes = require('./routes/issues');
 const recommendationRoutes = require('./routes/recommendations');
 const adminRoutes = require('./routes/admin');
 const roadmapRoutes = require('./routes/roadmaps');
+const publicProfileRoutes = require('./routes/publicProfiles');
 
 const createApp = () => {
   const app = express();
@@ -42,6 +43,7 @@ const createApp = () => {
   app.use('/api/recommendations', recommendationRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/roadmaps', roadmapRoutes);
+  app.use('/api/u', publicProfileRoutes);
   app.use('/api/stats', statsRoutes);
 
   app.use(notFoundHandler);

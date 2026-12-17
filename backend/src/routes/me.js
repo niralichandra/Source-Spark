@@ -10,6 +10,7 @@ router.use(requireAuth);
 
 router.patch('/profile', validate({ body: meController.profileUpdateSchema }), asyncHandler(meController.updateProfile));
 router.post('/profile/refresh', asyncHandler(meController.refreshProfile));
+router.patch('/settings', validate({ body: meController.settingsSchema }), asyncHandler(meController.updateSettings));
 router.put('/roadmap', validate({ body: meController.roadmapSchema }), asyncHandler(meController.updateRoadmapProgress));
 
 router.get('/saved', asyncHandler(meController.listSaved));

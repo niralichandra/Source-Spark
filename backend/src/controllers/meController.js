@@ -54,6 +54,20 @@ const refreshProfile = async (req, res) => {
   res.json({ user: toPublicUser(user) });
 };
 
+// ---- Settings ------------------------------------------------------------------------------------
+
+const settingsSchema = z.object({ publicProfile: z.boolean() }).strict();
+
+const updateSettings = async (req, res) => {
+  const { publicProfile } = req.validated.body;
+  const user = await User.findById(req.user._id).select('+password');
+  // The public URL is /u/<githubLogin>, so a public profile needs a connected GitHub account.
+  if (publicProfile && !user.githubLogin) throw badRequest('Connect your GitHub account to get a public profile');
+  user.publicProfile = publicProfile;
+  await user.save();
+  res.json({ user: toPublicUser(user) });
+};
+
 // ---- Contributor roadmap progress -----------------------------------------------------------------
 
 const roadmapSchema = z
@@ -145,6 +159,8 @@ module.exports = {
   refreshProfile,
   updateRoadmapProgress,
   roadmapSchema,
+  updateSettings,
+  settingsSchema,
   saveItem,
   unsaveItem,
   savedIds,

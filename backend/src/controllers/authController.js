@@ -64,6 +64,7 @@ const toPublicUser = (user) => ({
   profile: user.profile || {},
   onboarded: Boolean(user.onboardedAt),
   roadmapProgress: user.roadmapProgress ?? [],
+  publicProfile: Boolean(user.publicProfile),
   isAdmin: isAdmin(user),
   createdAt: user.createdAt,
 });
