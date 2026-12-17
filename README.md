@@ -189,7 +189,7 @@ Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a PR, please run `npm run lint` and `npm test`.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and the checks to run. Security issues: please follow [SECURITY.md](SECURITY.md).
 
 ## Credits
 
