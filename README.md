@@ -2,11 +2,12 @@
 
 **Find your way into open source.** Source Spark helps developers discover open-source projects that match their stack and skill level, compare how active and competitive they are, and follow a guided roadmap from zero to a first merged pull request.
 
-> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: personalized recommendations and learning roadmaps.
+> 🚧 Under active development. See the [architecture & roadmap](docs/ARCHITECTURE.md) for where it's heading: personalized learning roadmaps and an in-house difficulty model.
 
 ## Features
 
 - **Sign in with GitHub:** your profile (languages, stack, experience level) is built automatically from your public repositories and merged pull requests, and you can adjust it any time
+- **For You:** a personal feed of issues ranked by how well they fit your languages, experience, interests and available time, and how welcoming the project is, each with a short "why this fits you". "Not for me" hides an issue and teaches the feed
 - **AI issue analysis:** every beginner issue gets an AI-estimated difficulty (1–5), effort, required skills and a one-line summary (Claude Haiku, batched, with a daily spending cap). Mass-produced "issue farms" are detected and hidden
 - **Personalized issue search:** Find Issues starts from your profile's languages and a difficulty range that matches your experience
 - **Saved items:** bookmark issues and projects for later
@@ -174,6 +175,7 @@ Base URL: `http://localhost:5000/api`
 | GET | `/projects/meta` | Available filter values with counts |
 | GET | `/projects/:id` | One project |
 | GET | `/issues` | Open beginner issues, with AI `analysis` when available. Query: `search`, `language`, `category` (`good-first-issue`, `help-wanted`, `documentation`, `bug`, `enhancement`), `difficulty` (1–5, comma-separated), `availability` (`open` by default, or `claimed`, `in_progress`, `stale`, `all`), `hideTemplated` (default `true`), `repo` (`owner/name`), `maxPerRepo`, `sort` (`updated` \| `newest` \| `least_discussed` \| `stars` \| `easiest`), `page`, `limit` (max 50) |
+| GET | `/recommendations/issues` | Personalized issues for the signed-in user, each with `recommendation: { score, reasons }` (`?limit=`, max 50) |
 | GET | `/issues/meta` | Issue filter values with counts |
 | GET | `/issues/:id` | One issue |
 | GET | `/stats` | Totals (projects, available issues, languages) and last sync times |
@@ -194,7 +196,7 @@ Sessions use an httpOnly `ss_session` cookie, so browsers send it automatically 
 | 1 · Live GitHub repo + issue sync | ✅ Done |
 | 2 · GitHub sign-in + developer profiles | ✅ Done |
 | 3 · AI issue analysis (difficulty, skills, summary) | ✅ Done |
-| 4 · Personalized recommendations | Planned |
+| 4 · Personalized recommendations | ✅ Done |
 | 5 · Personalized learning roadmaps | Planned |
 | 6 · Own ML difficulty model | Planned |
 | 7 · Public profiles + launch | Planned |

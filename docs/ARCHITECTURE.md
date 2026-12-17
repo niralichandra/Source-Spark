@@ -1,6 +1,6 @@
 # Source Spark — Architecture & Upgrade Plan
 
-> Status: **Phases 0–3 complete**, Phase 4 next · Last updated: 2026-12-18
+> Status: **Phases 0–4 complete**, Phase 5 next · Last updated: 2026-12-18
 
 Source Spark helps developers find open-source work they can actually do. The upgrade turns it from a static directory into a system that **knows the developer** (GitHub profile), **knows the work** (live repos + issues, analyzed by AI/ML), and **matches the two** (recommendations + personalized roadmaps).
 
@@ -265,6 +265,8 @@ score = 0.35 · semantic similarity (user ↔ issue)
 - Explanations are **template-based** from the factors that scored highest. That's free and instant. Use an LLM only for richer text on the detail page.
 - Repo recommendations use the same approach with repo embeddings and repo metrics.
 - **v2 (later):** learn the weights from `interactions` (learning-to-rank) once enough feedback exists.
+
+> **As built (v1):** recommendations use a transparent weighted score over structured signals instead of embeddings + vector search: language match 25%, AI difficulty vs. experience 25%, interests vs. AI type/skills 15%, repo health 10%, competition 10%, freshness 7%, effort vs. available time 5%, analysis quality 3%, plus a small bonus for projects the user saved or opened. Phase 3 already gives every issue structured skills and difficulty, so embeddings would add little, while vector search would tie the project to Atlas and break self-hosting and in-memory tests. Candidates exclude unavailable, templated, farm and dismissed issues; at most 2 per repository. Code: `backend/src/services/recommend/issueRecommender.js`. Embeddings remain a possible v2 signal.
 
 ### 5.6 Personalized learning roadmap (API, on demand)
 

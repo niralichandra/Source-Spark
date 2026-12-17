@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ProjectCard from '../components/ProjectCard';
 import IssueCard from '../components/IssueCard';
-import { useFreshIssues, useStats, useTopProjects } from '../hooks/queries';
+import { useRecommendations, useStats, useTopProjects } from '../hooks/queries';
+import { useDismissRecommendation } from '../hooks/useDismiss';
 import { timeAgo } from '../lib/format';
 
 const formatStat = (query, key) => (query.data ? query.data[key].toLocaleString() : '—');
@@ -11,7 +12,8 @@ const formatStat = (query, key) => (query.data ? query.data[key].toLocaleString(
 function DashboardHome() {
   const { user } = useAuth();
   const stats = useStats();
-  const freshIssues = useFreshIssues(5);
+  const recommended = useRecommendations(4);
+  const dismiss = useDismissRecommendation('dashboard');
   const topProjects = useTopProjects(6);
   const lastSync = stats.data?.lastSync?.issues;
 
@@ -23,8 +25,8 @@ function DashboardHome() {
           <h2>Hi {user?.name || 'Contributor'}, let&apos;s find your next contribution.</h2>
           <p>Pick an available beginner issue, or explore projects that fit your stack.</p>
         </div>
-        <Link to="/dashboard/issues" className="primary-btn">
-          Find Issues <FiArrowRight />
+        <Link to="/dashboard/for-you" className="primary-btn">
+          Your picks <FiArrowRight />
         </Link>
       </section>
 
@@ -34,20 +36,20 @@ function DashboardHome() {
         <article className="stat-card"><FiCode /><strong>{formatStat(stats, 'languages')}</strong><span>Languages</span></article>
       </section>
 
-      {freshIssues.data?.length ? (
+      {recommended.data?.issues?.length ? (
         <>
           <section className="section-heading compact section-heading--row">
             <div>
-              <p>Fresh beginner issues{lastSync ? ` · synced ${timeAgo(lastSync)}` : ''}</p>
-              <h2>Newly opened and still available</h2>
+              <p>Recommended for you{lastSync ? ` · data synced ${timeAgo(lastSync)}` : ''}</p>
+              <h2>Your best matches right now</h2>
             </div>
-            <Link to="/dashboard/issues" className="secondary-btn">
+            <Link to="/dashboard/for-you" className="secondary-btn">
               See all <FiArrowRight />
             </Link>
           </section>
           <section className="issue-list">
-            {freshIssues.data.map((issue) => (
-              <IssueCard key={issue._id} issue={issue} />
+            {recommended.data.issues.map((issue) => (
+              <IssueCard key={issue._id} issue={issue} context="dashboard" onDismiss={() => dismiss(issue._id)} />
             ))}
           </section>
         </>

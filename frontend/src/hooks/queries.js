@@ -23,18 +23,18 @@ export const useProjectMeta = () =>
     staleTime: 5 * 60 * 1000,
   });
 
-export const useFreshIssues = (limit = 5) =>
-  useQuery({
-    queryKey: ['issues', 'fresh', limit],
-    queryFn: ({ signal }) =>
-      api
-        .get('/issues', { params: { limit, sort: 'newest', maxPerRepo: 1 }, signal })
-        .then((res) => res.data.issues),
-  });
-
 export const useTopProjects = (limit = 6) =>
   useQuery({
     queryKey: ['projects', 'top', limit],
     queryFn: ({ signal }) =>
       api.get('/projects', { params: { limit, sort: 'stars' }, signal }).then((res) => res.data.projects),
+  });
+
+export const recommendationsKey = (limit) => ['recommendations', 'issues', limit];
+
+/** Personalized issue recommendations for the signed-in user. */
+export const useRecommendations = (limit = 20) =>
+  useQuery({
+    queryKey: recommendationsKey(limit),
+    queryFn: ({ signal }) => api.get('/recommendations/issues', { params: { limit }, signal }).then((res) => res.data),
   });
